@@ -4,6 +4,7 @@ import 'package:heloderma/screens/addvisit.dart';
 import 'package:heloderma/styles.dart' as Styles;
 import 'package:heloderma/colors.dart' as HelodermaColors;
 import 'package:intl/intl.dart';
+import 'addTreatment.dart';
 
 import '../icons.dart';
 
@@ -383,6 +384,9 @@ class _FolderScreenState extends State<FolderScreen> {
                 }
                 if(_selectedTab == 1){
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddDocumentScreen()));
+                }
+                if(_selectedTab == 2){
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddTreatmentScreen()));
                 }
               },
               child: Row(
