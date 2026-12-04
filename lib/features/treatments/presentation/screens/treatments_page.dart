@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/styles.dart' as Styles;
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/theme/styles.dart' as Styles;
 
-import 'addTreatment.dart';
+import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class TreatmentsPage extends StatefulWidget {
   const TreatmentsPage({super.key});

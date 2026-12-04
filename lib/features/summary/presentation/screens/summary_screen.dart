@@ -1,10 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/screens/share_summary.dart';
-import 'package:heloderma/styles.dart' as Styles;
-import '../icons.dart';
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/summary/presentation/screens/share_summary.dart';
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/core/constants/icons.dart';
 
 class SummaryScreen extends StatefulWidget {
   const SummaryScreen({super.key});

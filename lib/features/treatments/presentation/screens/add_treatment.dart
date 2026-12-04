@@ -1,9 +1,9 @@
 
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/styles.dart' as Styles;
-import 'package:heloderma/widgets/textfield.dart';
-import '../icons.dart';
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/core/widgets/my_textfield.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
   const AddTreatmentScreen({super.key});

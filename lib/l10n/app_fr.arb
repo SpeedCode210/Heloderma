@@ -1,0 +1,13 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Heloderma",
+  "@appTitle": { "description": "Titre de l'application" },
+  "hello": "Bonjour {name}",
+  "@hello": {
+    "description": "Salutation avec le prénom",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "language": "Langue",
+  "french": "Français",
+  "arabic": "العربية"
+}

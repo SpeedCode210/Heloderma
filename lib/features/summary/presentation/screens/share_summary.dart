@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/styles.dart' as Styles;
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/theme/styles.dart' as Styles;
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class ShareSummaryScreen extends StatelessWidget {
   const ShareSummaryScreen({super.key});

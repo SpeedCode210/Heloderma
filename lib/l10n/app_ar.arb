@@ -1,0 +1,8 @@
+{
+  "@@locale": "ar",
+  "appTitle": "هيلوديرما",
+  "hello": "مرحباً {name}",
+  "language": "اللغة",
+  "french": "Français",
+  "arabic": "العربية"
+}

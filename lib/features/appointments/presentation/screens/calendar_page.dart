@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/styles.dart' as Styles;
-import 'addAppointment.dart';
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/features/appointments/presentation/screens/add_appointment.dart';
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class Appointment {
   DateTime date;
@@ -84,7 +84,8 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   void _addAppointment() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddAppointmentScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AddAppointmentScreen()));
   }
 
   Widget _dayCell(int day) {

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/styles.dart' as Styles;
-import 'package:heloderma/widgets/textfield.dart';
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/core/widgets/my_textfield.dart';
 import 'package:dotted_border/dotted_border.dart';
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class AddVisitScreen extends StatefulWidget {
   const AddVisitScreen({super.key});

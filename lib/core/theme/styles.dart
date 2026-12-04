@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart';
+import 'package:heloderma/core/theme/colors.dart';
 
 const TextStyle H1 = const TextStyle(
   fontSize: 24,

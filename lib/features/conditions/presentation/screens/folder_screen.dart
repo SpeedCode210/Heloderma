@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/screens/adddocument.dart';
-import 'package:heloderma/screens/addvisit.dart';
-import 'package:heloderma/styles.dart' as Styles;
-import 'package:heloderma/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/documents/presentation/screens/add_document.dart';
+import 'package:heloderma/features/visits/presentation/screens/add_visit.dart';
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:intl/intl.dart';
-import 'addTreatment.dart';
+import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
 class FolderScreen extends StatefulWidget {
   const FolderScreen({super.key});

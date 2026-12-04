@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/colors.dart' as HelodermaColors;
-import 'package:heloderma/screens/homepage.dart';
-import 'package:heloderma/screens/folderspage.dart';
-import 'package:heloderma/screens/profile.dart';
-import 'package:heloderma/screens/treatments.dart';
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/summary/presentation/screens/home_page.dart';
+import 'package:heloderma/features/conditions/presentation/screens/folders_page.dart';
+import 'package:heloderma/features/profile/presentation/screens/profile_page.dart';
+import 'package:heloderma/features/treatments/presentation/screens/treatments_page.dart';
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
-import 'calandar.dart';
+import 'package:heloderma/features/appointments/presentation/screens/calendar_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

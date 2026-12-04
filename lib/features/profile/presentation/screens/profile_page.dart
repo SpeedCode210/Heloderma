@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/styles.dart' as Styles;
-import 'package:heloderma/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 
-import '../icons.dart';
+import 'package:heloderma/core/constants/icons.dart';
 
-import 'package:heloderma/screens/summary_screen.dart';
+import 'package:heloderma/features/summary/presentation/screens/summary_screen.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
