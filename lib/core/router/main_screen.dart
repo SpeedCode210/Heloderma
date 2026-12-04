@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/features/summary/presentation/screens/home_page.dart';
-import 'package:heloderma/features/conditions/presentation/screens/folders_page.dart';
+import 'package:heloderma/features/folders/presentation/screens/folders_page.dart';
 import 'package:heloderma/features/profile/presentation/screens/profile_page.dart';
 import 'package:heloderma/features/treatments/presentation/screens/treatments_page.dart';
 
