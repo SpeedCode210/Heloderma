@@ -1,0 +1,271 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Heloderma';
+
+  @override
+  String hello(String name) {
+    return 'Hello $name';
+  }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navFolders => 'Folders';
+
+  @override
+  String get navTreatments => 'Treatments';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get nextDose => 'Next Dose';
+
+  @override
+  String get markAsTaken => 'Mark as taken';
+
+  @override
+  String todayProgress(int done, int total) {
+    return 'Today - $done of $total';
+  }
+
+  @override
+  String get appointments => 'Appointments';
+
+  @override
+  String get folders => 'Folders';
+
+  @override
+  String get oneFolderPerCondition => 'One folder per condition';
+
+  @override
+  String followedSince(String year) {
+    return 'Followed since $year';
+  }
+
+  @override
+  String get visitsCount => 'visits';
+
+  @override
+  String get documentsCount => 'documents';
+
+  @override
+  String get treatmentsCount => 'treatments';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get conditionName => 'Condition name';
+
+  @override
+  String get suggestions => 'Suggestions';
+
+  @override
+  String get icon => 'Icon';
+
+  @override
+  String get saveFolder => 'Save folder';
+
+  @override
+  String get visitTab => 'Visits';
+
+  @override
+  String get documentTab => 'Documents';
+
+  @override
+  String get treatmentTab => 'Treatments';
+
+  @override
+  String get addVisit => 'Add Visit';
+
+  @override
+  String get addDocument => 'Add Document';
+
+  @override
+  String get addTreatment => 'Add Treatment';
+
+  @override
+  String get doctor => 'Doctor';
+
+  @override
+  String get specialty => 'Specialty';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get place => 'Place';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get notesHint => 'Results, advice, changes to treatment...';
+
+  @override
+  String get attachDocument => 'Attach a document';
+
+  @override
+  String get scanOrChooseFile => 'Scan or choose a file';
+
+  @override
+  String get saveVisit => 'Save visit';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get saveDocument => 'Save document';
+
+  @override
+  String get remindersByCondition => 'Reminders by condition';
+
+  @override
+  String get medication => 'Medication';
+
+  @override
+  String get dose => 'Dose';
+
+  @override
+  String get frequency => 'Frequency';
+
+  @override
+  String get times => 'Times';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get end => 'End';
+
+  @override
+  String get ongoing => 'Ongoing';
+
+  @override
+  String get remindAtEachTime => 'Remind me at each time';
+
+  @override
+  String get saveTreatment => 'Save treatment';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get addAppointment => 'Add appointment';
+
+  @override
+  String get remind24h => 'Remind me 24 hours before';
+
+  @override
+  String get remind1h => 'Remind me 1 hour before';
+
+  @override
+  String get saveAppointment => 'Save appointment';
+
+  @override
+  String yearsOld(int age) {
+    return '$age years';
+  }
+
+  @override
+  String get height => 'Height';
+
+  @override
+  String get weight => 'Weight';
+
+  @override
+  String get bloodType => 'Blood type';
+
+  @override
+  String get allergies => 'Allergies';
+
+  @override
+  String get emergencyContact => 'Emergency contact';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get summary => 'Summary';
+
+  @override
+  String get summarySubtitle => 'PDF to share with your doctor';
+
+  @override
+  String get summaryTitle => 'Summary for your doctor';
+
+  @override
+  String get summaryHeaderSub => 'One PDF, readable anywhere';
+
+  @override
+  String get include => 'Include';
+
+  @override
+  String get currentTreatments => 'Current treatments';
+
+  @override
+  String get generatePdf => 'Generate PDF';
+
+  @override
+  String get nothingSentNote => 'Nothing is sent until you share it.';
+
+  @override
+  String get shareSummary => 'Share summary';
+
+  @override
+  String get emailDoctor => 'Email to my doctor';
+
+  @override
+  String get sendWhatsapp => 'Send on WhatsApp';
+
+  @override
+  String get saveOnPhone => 'Save on this phone';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSubtitle => 'Choose app language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get french => 'Français';
+
+  @override
+  String get arabic => 'العربية';
+}

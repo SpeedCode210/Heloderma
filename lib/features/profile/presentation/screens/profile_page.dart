@@ -6,24 +6,23 @@ import 'package:heloderma/core/constants/icons.dart';
 
 import 'package:heloderma/features/summary/presentation/screens/summary_screen.dart';
 
-class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-  @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
+import '../../../settings/logic/local_cubit.dart';
+
+import 'package:heloderma/l10n/app_localizations.dart';
 
 class ProfileInfo {
-  String name;
-  int age;
-  String gender;
-  int heightCm;
-  int weightKg;
-  String bloodType;
-  String allergies;
-  String emergencyContact;
+  final String name;
+  final int age;
+  final String gender;
+  final int heightCm;
+  final int weightKg;
+  final String bloodType;
+  final String allergies;
+  final String emergencyContact;
 
-  ProfileInfo({
+  const ProfileInfo({
     required this.name,
     required this.age,
     required this.gender,
@@ -35,8 +34,10 @@ class ProfileInfo {
   });
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  final ProfileInfo _profile = ProfileInfo(
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  static const ProfileInfo _profile = ProfileInfo(
     name: 'Karim',
     age: 34,
     gender: 'Male',
@@ -47,7 +48,53 @@ class _ProfilePageState extends State<ProfilePage> {
     emergencyContact: '+213 555 12 34 56',
   );
 
-  Widget _identity() {
+  Widget _languageSwitcher(BuildContext context) {
+    final current = context.watch<LocaleCubit>().state.languageCode;
+    const langs = [
+      {'code': 'en', 'label': 'EN'},
+      {'code': 'fr', 'label': 'FR'},
+      {'code': 'ar', 'label': 'ع'},
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: langs.map((lang) {
+          final isSelected = current == lang['code'];
+          return GestureDetector(
+            onTap: () =>
+                context.read<LocaleCubit>().changeLocale(lang['code']!),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? HelodermaColors.darkBlue
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                lang['label']!,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : Colors.grey[600],
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _identity(BuildContext context) {
     return Row(
       children: [
         CircleAvatar(
@@ -63,20 +110,23 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
         const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _profile.name,
-              style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${_profile.age} years · ${_profile.gender}',
-              style: TextStyle(color: Colors.grey[600]),
-            ),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _profile.name,
+                style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${_profile.age} years · ${_profile.gender}',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
+            ],
+          ),
         ),
+        _languageSwitcher(context),
       ],
     );
   }
@@ -178,6 +228,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return SafeArea(
       child: SingleChildScrollView(
         child: Padding(
@@ -185,7 +237,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _identity(),
+              _identity(context),
               const SizedBox(height: 24),
               _infoTable(),
               const SizedBox(height: 32),
@@ -199,8 +251,8 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 12),
               _optionTile(
                 icon: 'assets/sharing/document.svg',
-                title: 'Summary',
-                subtitle: 'PDF to share with your doctor',
+                title: l10n.summary,
+                subtitle: l10n.summarySubtitle,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SummaryScreen()),

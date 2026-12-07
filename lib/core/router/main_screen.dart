@@ -8,6 +8,7 @@ import 'package:heloderma/features/treatments/presentation/screens/treatments_pa
 import 'package:heloderma/core/constants/icons.dart';
 
 import 'package:heloderma/features/appointments/presentation/screens/calendar_page.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -20,15 +21,17 @@ class _mainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
   static const List<Widget> _widgetOptions = <Widget>[
-    const HomePage(),
-    const FoldersPage(),
-    const TreatmentsPage(),
-    const CalendarPage(),
-    const ProfilePage(),
+    HomePage(),
+    FoldersPage(),
+    TreatmentsPage(),
+    CalendarPage(),
+    ProfilePage(),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -36,12 +39,12 @@ class _mainScreenState extends State<MainScreen> {
         children: [
           Expanded(
             child: Container(
-              child: _widgetOptions.elementAt(_selectedIndex),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: Colors.grey[300]!, width: 2),
                 ),
               ),
+              child: _widgetOptions.elementAt(_selectedIndex),
             ),
           ),
         ],
@@ -51,27 +54,27 @@ class _mainScreenState extends State<MainScreen> {
           BottomNavigationBarItem(
             icon: svgIcon('assets/navigation/nav-home.svg'),
             activeIcon: svgIcon('assets/navigation/nav-home-active.svg'),
-            label: 'Home',
+            label: l10n.navHome,
           ),
           BottomNavigationBarItem(
             icon: svgIcon('assets/navigation/nav-folders.svg'),
             activeIcon: svgIcon('assets/navigation/nav-folders-active.svg'),
-            label: 'Folders',
+            label: l10n.navFolders,
           ),
           BottomNavigationBarItem(
             icon: svgIcon('assets/navigation/nav-treatments.svg'),
             activeIcon: svgIcon('assets/navigation/nav-treatments-active.svg'),
-            label: 'Treatments',
+            label: l10n.navTreatments,
           ),
           BottomNavigationBarItem(
             icon: svgIcon('assets/navigation/nav-calendar.svg'),
             activeIcon: svgIcon('assets/navigation/nav-calendar-active.svg'),
-            label: 'Calendar',
+            label: l10n.navCalendar,
           ),
           BottomNavigationBarItem(
             icon: svgIcon('assets/navigation/nav-profile.svg'),
             activeIcon: svgIcon('assets/navigation/nav-profile-active.svg'),
-            label: 'Profile',
+            label: l10n.navProfile,
           ),
         ],
         backgroundColor: Colors.white,

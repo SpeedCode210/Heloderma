@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
 import 'app_localizations_fr.dart';
 
 // ignore_for_file: type=lint
@@ -95,36 +96,511 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
+    Locale('en'),
     Locale('fr'),
   ];
 
-  /// Titre de l'application
+  /// No description provided for @appTitle.
   ///
-  /// In fr, this message translates to:
+  /// In en, this message translates to:
   /// **'Heloderma'**
   String get appTitle;
 
-  /// Salutation avec le prénom
+  /// No description provided for @hello.
   ///
-  /// In fr, this message translates to:
-  /// **'Bonjour {name}'**
+  /// In en, this message translates to:
+  /// **'Hello {name}'**
   String hello(String name);
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get navFolders;
+
+  /// No description provided for @navTreatments.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatments'**
+  String get navTreatments;
+
+  /// No description provided for @navCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get navCalendar;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @nextDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Dose'**
+  String get nextDose;
+
+  /// No description provided for @markAsTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as taken'**
+  String get markAsTaken;
+
+  /// No description provided for @todayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today - {done} of {total}'**
+  String todayProgress(int done, int total);
+
+  /// No description provided for @appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get appointments;
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @oneFolderPerCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'One folder per condition'**
+  String get oneFolderPerCondition;
+
+  /// No description provided for @followedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed since {year}'**
+  String followedSince(String year);
+
+  /// No description provided for @visitsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'visits'**
+  String get visitsCount;
+
+  /// No description provided for @documentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'documents'**
+  String get documentsCount;
+
+  /// No description provided for @treatmentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'treatments'**
+  String get treatmentsCount;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @conditionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition name'**
+  String get conditionName;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get icon;
+
+  /// No description provided for @saveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save folder'**
+  String get saveFolder;
+
+  /// No description provided for @visitTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get visitTab;
+
+  /// No description provided for @documentTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documentTab;
+
+  /// No description provided for @treatmentTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatments'**
+  String get treatmentTab;
+
+  /// No description provided for @addVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Visit'**
+  String get addVisit;
+
+  /// No description provided for @addDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Document'**
+  String get addDocument;
+
+  /// No description provided for @addTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Treatment'**
+  String get addTreatment;
+
+  /// No description provided for @doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get doctor;
+
+  /// No description provided for @specialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty'**
+  String get specialty;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get place;
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Results, advice, changes to treatment...'**
+  String get notesHint;
+
+  /// No description provided for @attachDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a document'**
+  String get attachDocument;
+
+  /// No description provided for @scanOrChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or choose a file'**
+  String get scanOrChooseFile;
+
+  /// No description provided for @saveVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save visit'**
+  String get saveVisit;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @saveDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Save document'**
+  String get saveDocument;
+
+  /// No description provided for @remindersByCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders by condition'**
+  String get remindersByCondition;
+
+  /// No description provided for @medication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get medication;
+
+  /// No description provided for @dose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get dose;
+
+  /// No description provided for @frequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get frequency;
+
+  /// No description provided for @times.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get times;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get end;
+
+  /// No description provided for @ongoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get ongoing;
+
+  /// No description provided for @remindAtEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at each time'**
+  String get remindAtEachTime;
+
+  /// No description provided for @saveTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save treatment'**
+  String get saveTreatment;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcoming;
+
+  /// No description provided for @addAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appointment'**
+  String get addAppointment;
+
+  /// No description provided for @remind24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me 24 hours before'**
+  String get remind24h;
+
+  /// No description provided for @remind1h.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me 1 hour before'**
+  String get remind1h;
+
+  /// No description provided for @saveAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save appointment'**
+  String get saveAppointment;
+
+  /// No description provided for @yearsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} years'**
+  String yearsOld(int age);
+
+  /// No description provided for @height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get height;
+
+  /// No description provided for @weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weight;
+
+  /// No description provided for @bloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type'**
+  String get bloodType;
+
+  /// No description provided for @allergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get allergies;
+
+  /// No description provided for @emergencyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get emergencyContact;
+
+  /// No description provided for @options.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get options;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
+
+  /// No description provided for @summarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to share with your doctor'**
+  String get summarySubtitle;
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary for your doctor'**
+  String get summaryTitle;
+
+  /// No description provided for @summaryHeaderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One PDF, readable anywhere'**
+  String get summaryHeaderSub;
+
+  /// No description provided for @include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get include;
+
+  /// No description provided for @currentTreatments.
+  ///
+  /// In en, this message translates to:
+  /// **'Current treatments'**
+  String get currentTreatments;
+
+  /// No description provided for @generatePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate PDF'**
+  String get generatePdf;
+
+  /// No description provided for @nothingSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent until you share it.'**
+  String get nothingSentNote;
+
+  /// No description provided for @shareSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary'**
+  String get shareSummary;
+
+  /// No description provided for @emailDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Email to my doctor'**
+  String get emailDoctor;
+
+  /// No description provided for @sendWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get sendWhatsapp;
+
+  /// No description provided for @saveOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on this phone'**
+  String get saveOnPhone;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
 
   /// No description provided for @language.
   ///
-  /// In fr, this message translates to:
-  /// **'Langue'**
+  /// In en, this message translates to:
+  /// **'Language'**
   String get language;
+
+  /// No description provided for @languageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose app language'**
+  String get languageSubtitle;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
 
   /// No description provided for @french.
   ///
-  /// In fr, this message translates to:
+  /// In en, this message translates to:
   /// **'Français'**
   String get french;
 
   /// No description provided for @arabic.
   ///
-  /// In fr, this message translates to:
+  /// In en, this message translates to:
   /// **'العربية'**
   String get arabic;
 }
@@ -140,7 +616,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar', 'fr'].contains(locale.languageCode);
+      <String>['ar', 'en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -151,6 +627,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
     case 'fr':
       return AppLocalizationsFr();
   }
