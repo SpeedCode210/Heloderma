@@ -173,6 +173,7 @@ class ProfilePage extends StatelessWidget {
     required String icon,
     required String title,
     required String subtitle,
+    required String arrow,
     required VoidCallback onTap,
   }) {
     final radius = BorderRadius.circular(16);
@@ -218,7 +219,7 @@ class ProfilePage extends StatelessWidget {
                   ],
                 ),
               ),
-              svgIcon('assets/ui/chevron-right.svg', size: 12),
+              svgIcon(arrow, size: 12),
             ],
           ),
         ),
@@ -229,6 +230,10 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final langCode = context.watch<LocaleCubit>().state.languageCode;
+    final arrow = (langCode == 'ar')
+        ? 'assets/ui/chevron-left.svg'
+        : 'assets/ui/chevron-right.svg';
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -253,6 +258,7 @@ class ProfilePage extends StatelessWidget {
                 icon: 'assets/sharing/document.svg',
                 title: l10n.summary,
                 subtitle: l10n.summarySubtitle,
+                arrow: arrow,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SummaryScreen()),
