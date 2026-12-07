@@ -153,13 +153,13 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _infoTable() {
+  Widget _infoTable(AppLocalizations l10n) {
     final rows = <List<String>>[
-      ['Height', '${_profile.heightCm} cm'],
-      ['Weight', '${_profile.weightKg} kg'],
-      ['Blood type', _profile.bloodType],
-      ['Allergies', _profile.allergies],
-      ['Emergency contact', _profile.emergencyContact],
+      [l10n.height, '${_profile.heightCm} cm'],
+      [l10n.weight, '${_profile.weightKg} kg'],
+      [l10n.bloodType, _profile.bloodType],
+      [l10n.allergies, _profile.allergies],
+      [l10n.emergencyContact, _profile.emergencyContact],
     ];
     return Column(
       children: [
@@ -239,10 +239,10 @@ class ProfilePage extends StatelessWidget {
             children: [
               _identity(context),
               const SizedBox(height: 24),
-              _infoTable(),
+              _infoTable(l10n),
               const SizedBox(height: 32),
               Text(
-                'Options',
+                l10n.options,
                 style: Styles.H3.copyWith(
                   color: HelodermaColors.darkBlue,
                   fontSize: 14,
