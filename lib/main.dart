@@ -1,14 +1,26 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:heloderma/core/router/main_screen.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/l10n/app_localizations.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'features/settings/logic/local_cubit.dart';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
+Future<void> initMyApp() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  if (Platform.isLinux || Platform.isWindows) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+}
+
+Future<void> main() async {
+  await initMyApp();
   runApp(const MyApp());
 }
 
