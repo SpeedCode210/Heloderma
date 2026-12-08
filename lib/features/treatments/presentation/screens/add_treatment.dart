@@ -1,35 +1,48 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/features/treatments/data/models/treatment.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
-  const AddTreatmentScreen({super.key});
+  final Treatment? treatment;
+  const AddTreatmentScreen({super.key, this.treatment});
 
   @override
   State<AddTreatmentScreen> createState() => _AddTreatmentState();
 }
 
 class _AddTreatmentState extends State<AddTreatmentScreen> {
-  final TextEditingController _medicationController = TextEditingController(text: 'Metformin');
-  final TextEditingController _doseController =TextEditingController(text: '850 mg');
-  final TextEditingController _frequencyController = TextEditingController(text: 'Twice a day');
-  final TextEditingController _conditionController = TextEditingController(text: 'Type 2 diabetes');
+  late final TextEditingController _medicationController;
+  late final TextEditingController _doseController;
+  late final TextEditingController _conditionController;
 
-  DateTime _startDate = DateTime(2026, 11, 5);
+  late int _periodDays;
+  late DateTime _startDate;
   DateTime? _endDate;
+  late List<String> _times;
+  late bool _remind;
 
-  final List<String> _times = ['8:00 AM', '8:00 PM'];
-  bool _remind = true;
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
+  bool get _editing => widget.treatment != null;
 
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.treatment;
+    _medicationController = TextEditingController(
+      text: t?.medication ?? 'Metformin',
+    );
+    _doseController = TextEditingController(text: t?.dose ?? '850');
+    _conditionController = TextEditingController(
+      text: t?.condition ?? 'Type 2 diabetes',
+    );
+    _periodDays = t?.periodDays ?? 1;
+    _startDate = t?.startDate ?? DateTime(2026, 11, 5);
+    _endDate = t?.endDate;
+    _times = t != null ? List.of(t.times) : ['8:00 AM', '8:00 PM'];
+    _remind = t?.remind ?? true;
   }
 
   String _formatTime(TimeOfDay time) {
@@ -40,7 +53,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Future<void> _pickDate({required bool isStart}) async {
-    final initialDate = isStart ? _startDate : (_endDate ?? DateTime.now());
+    final initialDate = isStart ? _startDate : (_endDate ?? _startDate);
     final date = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -73,6 +86,55 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     }
   }
 
+  void _save() {
+    final medication = _medicationController.text.trim();
+    final dose = _doseController.text.trim();
+
+    String? error;
+    if (medication.isEmpty) {
+      error = 'Please enter the medication name.';
+    } else if (double.tryParse(dose) == null) {
+      error = 'Please enter the dose as a number (in mg).';
+    } else if (_times.isEmpty) {
+      error = 'Add at least one time.';
+    } else if (_endDate != null && _endDate!.isBefore(_startDate)) {
+      error = 'The end date must be after the start date.';
+    }
+
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+
+    final condition = _conditionController.text.trim();
+    final t = widget.treatment ??
+        Treatment(
+          medication: medication,
+          dose: dose,
+          periodDays: _periodDays,
+          times: List.of(_times),
+          condition: condition,
+          startDate: _startDate,
+          endDate: _endDate,
+          remind: _remind,
+        );
+
+    if (widget.treatment != null) {
+      t.medication = medication;
+      t.dose = dose;
+      t.periodDays = _periodDays;
+      t.times = List.of(_times);
+      t.condition = condition;
+      t.startDate = _startDate;
+      t.endDate = _endDate;
+      t.remind = _remind;
+      t.syncDoses();
+    }
+
+    Navigator.pop(context, t);
+  }
+
   Widget _timeChip(String label) {
     return Container(
       height: 40,
@@ -86,10 +148,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           const SizedBox(width: 8),
           GestureDetector(
@@ -98,10 +157,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                 _times.remove(label);
               });
             },
-            child: svgIcon(
-              'assets/ui/close-white.svg',
-              size: 10,
-            ),
+            child: svgIcon('assets/ui/close-white.svg', size: 10),
           ),
         ],
       ),
@@ -126,14 +182,82 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
             const SizedBox(width: 6),
             Text(
               'Add',
-              style: TextStyle(
-                color: HelodermaColors.darkBlue,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: HelodermaColors.darkBlue, fontSize: 12),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  InputDecoration _decoration({
+    String? hintText,
+    String? suffixText,
+    Widget? suffixIcon,
+  }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: Colors.grey.shade300),
+    );
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: TextStyle(color: Colors.grey.shade500),
+      suffixText: suffixText,
+      suffixStyle: TextStyle(color: Colors.grey.shade600),
+      suffixIcon: suffixIcon,
+      border: border,
+      enabledBorder: border,
+    );
+  }
+
+  Widget _label(String text, {double bottom = 0}) {
+    return Padding(
+      padding: EdgeInsets.only(left: 8, bottom: bottom),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+      ),
+    );
+  }
+
+  Widget _doseField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _label('Dose'),
+        TextFormField(
+          controller: _doseController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
+          decoration: _decoration(suffixText: 'mg'),
+        ),
+      ],
+    );
+  }
+
+  Widget _frequencyField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _label('Frequency'),
+        DropdownButtonFormField<int>(
+          value: _periodDays,
+          isExpanded: true,
+          decoration: _decoration(),
+          items: [
+            for (final e in Treatment.periods.entries)
+              DropdownMenuItem(
+                value: e.key,
+                child: Text(e.value, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) {
+            if (v != null) setState(() => _periodDays = v);
+          },
+        ),
+      ],
     );
   }
 
@@ -142,35 +266,29 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     required DateTime? date,
     required VoidCallback onTap,
     String? hintText,
+    VoidCallback? onClear,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 8, bottom: 4),
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey.shade600,
-            ),
-          ),
-        ),
+        _label(title, bottom: 4),
         TextFormField(
           key: ValueKey(date),
-          initialValue: date == null ? '' : _formatDate(date),
+          initialValue: date == null ? '' : Treatment.formatDate(date),
           readOnly: true,
           onTap: onTap,
-          decoration: InputDecoration(
+          decoration: _decoration(
             hintText: hintText,
-            hintStyle: TextStyle(color: Colors.grey.shade500),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
+            suffixIcon: (date != null && onClear != null)
+                ? IconButton(
+                    icon: Icon(
+                      Icons.close,
+                      size: 18,
+                      color: Colors.grey.shade500,
+                    ),
+                    onPressed: onClear,
+                  )
+                : null,
           ),
         ),
       ],
@@ -181,19 +299,14 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300),
-        ),
+        border: Border(top: BorderSide(color: Colors.grey.shade300)),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               'Remind me at each time',
-              style: TextStyle(
-                color: HelodermaColors.darkBlue,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: HelodermaColors.darkBlue, fontSize: 14),
             ),
           ),
           Switch(
@@ -209,8 +322,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                   ? HelodermaColors.blue
                   : Colors.grey.shade300,
             ),
-            trackOutlineColor:
-                const WidgetStatePropertyAll(Colors.transparent),
+            trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
           ),
         ],
       ),
@@ -221,7 +333,6 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   void dispose() {
     _medicationController.dispose();
     _doseController.dispose();
-    _frequencyController.dispose();
     _conditionController.dispose();
     super.dispose();
   }
@@ -239,17 +350,16 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon(
-                      'assets/ui/chevron-left.svg',
-                      size: 16,
-                    ),
+                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),
-                  Text('Add treatment', style: Styles.H1),
+                  Text(
+                    _editing ? 'Edit treatment' : 'Add treatment',
+                    style: Styles.H1,
+                  ),
                 ],
               ),
-
               Expanded(
                 child: ListView(
                   children: [
@@ -262,64 +372,38 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                             controller: _medicationController,
                           ),
                           const SizedBox(height: 16),
-
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: helodermaTextField(
-                                  title: 'Dose',
-                                  controller: _doseController,
-                                ),
-                              ),
+                              Expanded(child: _doseField()),
                               const SizedBox(width: 10),
-                              Expanded(
-                                child: helodermaTextField(
-                                  title: 'Frequency',
-                                  controller: _frequencyController,
-                                ),
-                              ),
+                              Expanded(child: _frequencyField()),
                             ],
                           ),
                           const SizedBox(height: 16),
-
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8,
-                                  bottom: 8,
-                                ),
-                                child: Text(
-                                  'Times',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                              ),
+                              _label('Times', bottom: 8),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
-                                crossAxisAlignment:
-                                    WrapCrossAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  for (final time in _times)
-                                    _timeChip(time),
+                                  for (final time in _times) _timeChip(time),
                                   _addChip(),
                                 ],
                               ),
                             ],
                           ),
                           const SizedBox(height: 20),
-
                           helodermaTextField(
                             title: 'Condition',
                             controller: _conditionController,
                           ),
                           const SizedBox(height: 16),
-
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: _dateField(
@@ -335,9 +419,21 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                                   date: _endDate,
                                   hintText: 'Ongoing',
                                   onTap: () => _pickDate(isStart: false),
+                                  onClear: () =>
+                                      setState(() => _endDate = null),
                                 ),
                               ),
                             ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8, top: 6),
+                            child: Text(
+                              'Leave the end date empty for a lifetime treatment (no end date).',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 12),
                           _reminderRow(),
@@ -348,11 +444,11 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                 ),
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: _save,
                 style: Styles.blueButtonStyle,
-                child: const Text(
-                  'Save treatment',
-                  style: TextStyle(color: Colors.white),
+                child: Text(
+                  _editing ? 'Save changes' : 'Save treatment',
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],
