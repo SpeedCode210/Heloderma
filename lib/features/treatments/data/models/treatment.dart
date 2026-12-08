@@ -1,29 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Plain in-memory model. Replace the storage later with your local database
-/// (add toMap / fromMap here when you do).
 class Treatment {
   String medication;
-
-  /// Number only (e.g. "20", "850"). The unit is always mg.
   String dose;
-
-  /// Days between two doses: 1 = every day, 7 = once a week...
   int periodDays;
-
   List<String> times;
   String condition;
   DateTime startDate;
-
-  /// null = lifetime treatment.
   DateTime? endDate;
   bool remind;
-
-  /// Status of each dose of the current period, same order as [times]:
-  /// 'pending' | 'taken' | 'missed'.
   List<String> doseStatus;
-
-  /// Status of the 6 previous days (oldest first), shown in the detail page.
   List<String> history;
 
   Treatment({
@@ -37,8 +23,8 @@ class Treatment {
     this.remind = true,
     List<String>? doseStatus,
     List<String>? history,
-  })  : doseStatus = doseStatus ?? List.filled(times.length, 'pending'),
-        history = history ?? List.filled(6, 'pending');
+  }) : doseStatus = doseStatus ?? List.filled(times.length, 'pending'),
+       history = history ?? List.filled(6, 'pending');
 
   static const Map<int, String> periods = {
     1: 'Every day',
@@ -53,7 +39,6 @@ class Treatment {
 
   String get details => '$dose mg · $periodLabel · ${times.join(', ')}';
 
-  /// Call after [times] changed so there is one status per dose.
   void syncDoses() {
     if (doseStatus.length != times.length) {
       doseStatus = List.filled(times.length, 'pending');
@@ -71,7 +56,6 @@ class Treatment {
     return d.difference(s).inDays % periodDays == 0;
   }
 
-  /// First day after [day] where a dose is due, or null if the treatment ended.
   DateTime? nextDueAfter(DateTime day) {
     for (int i = 1; i <= 400; i++) {
       final d = DateUtils.addDaysToDate(day, i);
@@ -82,8 +66,18 @@ class Treatment {
 
   static String formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
