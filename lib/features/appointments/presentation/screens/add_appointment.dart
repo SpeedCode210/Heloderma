@@ -1,32 +1,89 @@
-
 import 'package:flutter/material.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/features/appointments/data/models/appointment.dart';
 
 class AddAppointmentScreen extends StatefulWidget {
-  const AddAppointmentScreen({super.key});
+  final Appointment? appointment;
+  const AddAppointmentScreen({super.key, this.appointment});
 
   @override
   State<AddAppointmentScreen> createState() => _AddAppointmentState();
 }
 
 class _AddAppointmentState extends State<AddAppointmentScreen> {
-  final TextEditingController _doctorController = TextEditingController(text: 'Dr Benali');
-  final TextEditingController _placeController = TextEditingController(text: 'El Azhar Clinic, Algiers');
-  final TextEditingController _conditionController =TextEditingController(text: 'Hypertension');
-  DateTime _selectedDate = DateTime(2026, 11, 12);
-  TimeOfDay _selectedTime = const TimeOfDay(hour: 10, minute: 30);
+  late final TextEditingController _doctorController;
+  late final TextEditingController _placeController;
+  late final TextEditingController _conditionController;
+  late DateTime _selectedDate;
+  late TimeOfDay _selectedTime;
 
-  bool _remind24Hours = true;
-  bool _remind1Hour = true;
+  late bool _remind24Hours;
+  late bool _remind1Hour;
+
+  bool get _editing => widget.appointment != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = widget.appointment;
+    _doctorController = TextEditingController(text: a?.doctor ?? 'Dr Benali');
+    _placeController = TextEditingController(
+      text: a?.place ?? 'El Azhar Clinic, Algiers',
+    );
+    _conditionController = TextEditingController(
+      text: a?.condition ?? 'Hypertension',
+    );
+    _selectedDate = a?.date ?? DateTime(2026, 11, 12);
+    _selectedTime = a?.time ?? const TimeOfDay(hour: 10, minute: 30);
+    _remind24Hours = a?.remind24Hours ?? true;
+    _remind1Hour = a?.remind1Hour ?? true;
+  }
+
+  void _save() {
+    final a = widget.appointment;
+    if (a == null) {
+      Navigator.pop(
+        context,
+        Appointment(
+          date: _selectedDate,
+          time: _selectedTime,
+          doctor: _doctorController.text.trim(),
+          place: _placeController.text.trim(),
+          condition: _conditionController.text.trim(),
+          remind24Hours: _remind24Hours,
+          remind1Hour: _remind1Hour,
+        ),
+      );
+    } else {
+      a.date = _selectedDate;
+      a.time = _selectedTime;
+      a.doctor = _doctorController.text.trim();
+      a.place = _placeController.text.trim();
+      a.condition = _conditionController.text.trim();
+      a.remind24Hours = _remind24Hours;
+      a.remind1Hour = _remind1Hour;
+      Navigator.pop(context, a);
+    }
+  }
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
@@ -76,10 +133,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text(
             'Date',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
         ),
         TextFormField(
@@ -88,9 +142,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           readOnly: true,
           onTap: _pickDate,
           decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -109,10 +161,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text(
             'Time',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
         ),
         TextFormField(
@@ -121,9 +170,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           readOnly: true,
           onTap: _pickTime,
           decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -142,19 +189,14 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300),
-        ),
+        border: Border(top: BorderSide(color: Colors.grey.shade300)),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: HelodermaColors.darkBlue,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: HelodermaColors.darkBlue, fontSize: 14),
             ),
           ),
           Switch(
@@ -166,8 +208,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                   ? HelodermaColors.blue
                   : Colors.grey.shade300,
             ),
-            trackOutlineColor:
-                const WidgetStatePropertyAll(Colors.transparent),
+            trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
           ),
         ],
       ),
@@ -195,14 +236,14 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon(
-                      'assets/ui/chevron-left.svg',
-                      size: 16,
-                    ),
+                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),
-                  Text('Add appointment', style: Styles.H1),
+                  Text(
+                    _editing ? 'Edit appointment' : 'Add appointment',
+                    style: Styles.H1,
+                  ),
                 ],
               ),
 
@@ -267,11 +308,11 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
               ),
 
               ElevatedButton(
-                onPressed: () {},
+                onPressed: _save,
                 style: Styles.blueButtonStyle,
-                child: const Text(
-                  'Save appointment',
-                  style: TextStyle(color: Colors.white),
+                child: Text(
+                  _editing ? 'Save changes' : 'Save appointment',
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],
