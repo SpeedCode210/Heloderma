@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+
+import '../../../../core/theme/colors.dart' as HelodermaColors;
 
 Widget statusCircle(String label, String status, {VoidCallback? onTap}) {
   Color bgColor = Colors.transparent;
@@ -19,8 +20,8 @@ Widget statusCircle(String label, String status, {VoidCallback? onTap}) {
   return GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bgColor,

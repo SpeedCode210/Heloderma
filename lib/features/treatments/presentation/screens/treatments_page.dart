@@ -1,75 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
-import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:heloderma/features/treatments/data/models/treatment.dart';
-import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
-import 'package:heloderma/features/treatments/presentation/screens/treatment_detail.dart';
-import 'package:heloderma/features/treatments/presentation/widgets/status_circle.dart';
+import '../../../../core/constants/icons.dart';
+import '../../../../core/theme/colors.dart' as HelodermaColors;
+import '../../../../core/theme/styles.dart' as Styles;
+import '../../data/models/treatment.dart';
+import '../../logic/treatment_cubit.dart';
+import '../widgets/status_circle.dart';
+import 'add_treatment.dart';
+import 'treatment_detail.dart';
 
-import 'package:heloderma/core/constants/icons.dart';
-
-class TreatmentsPage extends StatefulWidget {
+class TreatmentsPage extends StatelessWidget {
   const TreatmentsPage({super.key});
 
-  @override
-  State<TreatmentsPage> createState() => _TreatmentsPageState();
-}
-
-class _TreatmentsPageState extends State<TreatmentsPage> {
-  final List<Treatment> _treatments = [
-    Treatment(
-      medication: 'Amlodipine',
-      dose: '5',
-      periodDays: 1,
-      times: ['1:00 PM'],
-      condition: 'Hypertension',
-      startDate: DateTime(2026, 10, 1),
-      history: ['taken', 'taken', 'missed', 'taken', 'taken', 'taken'],
-    ),
-    Treatment(
-      medication: 'Metformin',
-      dose: '850',
-      periodDays: 1,
-      times: ['8:00 AM', '8:00 PM'],
-      condition: 'Type 2 diabetes',
-      startDate: DateTime(2026, 11, 5),
-      history: ['taken', 'taken', 'taken', 'taken', 'taken', 'missed'],
-    ),
-    Treatment(
-      medication: 'Atorvastatin',
-      dose: '20',
-      periodDays: 1,
-      times: ['10:00 PM'],
-      condition: 'Type 2 diabetes',
-      startDate: DateTime(2026, 11, 5),
-      history: ['taken', 'taken', 'missed', 'taken', 'taken', 'taken'],
-    ),
-  ];
-
-  List<String> get _conditions =>
-      _treatments.map((t) => t.condition).toSet().toList();
-
-  String _nextStatus(String status) {
-    if (status == 'taken') return 'missed';
-    if (status == 'pending') return 'taken';
-    return 'pending';
+  Future<void> _addTreatment(BuildContext context) {
+    return Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const AddTreatmentScreen()));
   }
 
-  Future<void> _addTreatment() async {
-    final created = await Navigator.of(context).push<Treatment>(
-      MaterialPageRoute(builder: (_) => const AddTreatmentScreen()),
+  Future<void> _openDetail(BuildContext context, Treatment treatment) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => TreatmentDetailScreen(treatment: treatment),
+      ),
     );
-    if (created != null) {
-      setState(() => _treatments.add(created));
+  }
+
+  Future<void> _changeDoseStatus(
+    BuildContext context,
+    Map<String, dynamic> dose,
+  ) async {
+    final result = await context.read<TreatmentCubit>().changeDoseStatus(dose);
+    if (!result.state && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message)));
     }
-  }
-
-  Future<void> _openDetail(Treatment t) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TreatmentDetailScreen(treatment: t)),
-    );
-    if (mounted) setState(() {});
   }
 
   Widget _sectionTitle(String text, Color color) {
@@ -79,10 +45,10 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
     );
   }
 
-  Widget _dosesRow(Treatment t) {
+  Widget _dosesRow(BuildContext context, Treatment treatment) {
     final today = DateTime.now();
-    if (!t.isDueOn(today)) {
-      final next = t.nextDueAfter(today);
+    if (!treatment.isDueOn(today)) {
+      final next = treatment.nextDueAfter(today);
       return Text(
         next == null
             ? 'Treatment ended'
@@ -90,26 +56,21 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
         style: TextStyle(fontSize: 12, color: Colors.grey[600]),
       );
     }
-    t.syncDoses();
     return Wrap(
       spacing: 14,
       runSpacing: 8,
       children: [
-        for (int i = 0; i < t.times.length; i++)
+        for (int i = 0; i < treatment.today.length; i++)
           Column(
             children: [
               statusCircle(
                 '${i + 1}',
-                t.doseStatus[i],
-                onTap: () {
-                  setState(() {
-                    t.doseStatus[i] = _nextStatus(t.doseStatus[i]);
-                  });
-                },
+                treatment.today[i]['status'] as String? ?? 'pending',
+                onTap: () => _changeDoseStatus(context, treatment.today[i]),
               ),
               const SizedBox(height: 4),
               Text(
-                t.times[i],
+                treatment.today[i]['time'] as String? ?? '',
                 style: TextStyle(fontSize: 10, color: Colors.grey[600]),
               ),
             ],
@@ -118,16 +79,21 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
     );
   }
 
-  Widget _treatmentWidget(Treatment t, Color bg, Color iconColor) {
+  Widget _treatmentWidget(
+    BuildContext context,
+    Treatment treatment,
+    Color bg,
+    Color iconColor,
+  ) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: svgIcon(
                 iconColor == HelodermaColors.blue
                     ? 'assets/treatments/pill-blue.svg'
@@ -135,24 +101,24 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
               ),
             ),
           ),
-          SizedBox(width: 16),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _openDetail(t),
+                  onTap: () => _openDetail(context, treatment),
                   child: Row(
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(t.medication, style: Styles.H2),
+                            Text(treatment.medication, style: Styles.H2),
                             Text(
-                              t.details,
-                              style: TextStyle(color: Colors.grey),
+                              treatment.details,
+                              style: const TextStyle(color: Colors.grey),
                             ),
                           ],
                         ),
@@ -161,8 +127,8 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
                     ],
                   ),
                 ),
-                SizedBox(height: 10),
-                _dosesRow(t),
+                const SizedBox(height: 10),
+                _dosesRow(context, treatment),
               ],
             ),
           ),
@@ -171,61 +137,90 @@ class _TreatmentsPageState extends State<TreatmentsPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final conditions = _conditions;
-    return Padding(
-      padding: EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Treatments', style: Styles.H1),
-          Text('Reminders by condition'),
-          SizedBox(height: 16),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (int g = 0; g < conditions.length; g++) ...[
-                    if (g > 0) SizedBox(height: 16),
-                    _sectionTitle(
-                      conditions[g],
+  Widget _content(BuildContext context, List<Treatment> treatments) {
+    final groups = <String, List<Treatment>>{};
+    for (final treatment in treatments) {
+      groups.putIfAbsent(treatment.condition, () => []).add(treatment);
+    }
+    final conditions = groups.keys.toList()..sort();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Treatments', style: Styles.H1),
+        const Text('Reminders by condition'),
+        const SizedBox(height: 16),
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int g = 0; g < conditions.length; g++) ...[
+                  if (g > 0) const SizedBox(height: 16),
+                  _sectionTitle(
+                    conditions[g],
+                    g.isEven ? HelodermaColors.darkPink : HelodermaColors.blue,
+                  ),
+                  for (int i = 0; i < groups[conditions[g]]!.length; i++) ...[
+                    if (g > 0 || i > 0) Divider(color: Colors.grey[300]),
+                    _treatmentWidget(
+                      context,
+                      groups[conditions[g]]![i],
+                      g.isEven
+                          ? HelodermaColors.bgPink
+                          : HelodermaColors.bgBlue,
                       g.isEven
                           ? HelodermaColors.darkPink
                           : HelodermaColors.blue,
                     ),
-                    for (final entry
-                        in _treatments
-                            .where((t) => t.condition == conditions[g])
-                            .toList()
-                            .asMap()
-                            .entries) ...[
-                      if (g > 0 || entry.key > 0)
-                        Divider(color: Colors.grey[300]),
-                      _treatmentWidget(
-                        entry.value,
-                        g.isEven
-                            ? HelodermaColors.bgPink
-                            : HelodermaColors.bgBlue,
-                        g.isEven
-                            ? HelodermaColors.darkPink
-                            : HelodermaColors.blue,
-                      ),
-                    ],
                   ],
                 ],
-              ),
+              ],
             ),
           ),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => _addTreatment(context),
+          style: Styles.blueButtonStyle,
+          child: const Text('+ Add Treatment'),
+        ),
+      ],
+    );
+  }
 
-          SizedBox(height: 16),
-          FilledButton(
-            child: Text('+ Add Treatment'),
-            onPressed: _addTreatment,
-            style: Styles.blueButtonStyle,
-          ),
-        ],
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
+        builder: (context, state) {
+          final status = state['state'];
+          if (status == 'loading') {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (status == 'error') {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state['message'] as String? ?? 'Unable to load treatments',
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => context.read<TreatmentCubit>().load(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final treatments =
+              (state['data'] as List?)?.cast<Treatment>() ?? <Treatment>[];
+          return _content(context, treatments);
+        },
       ),
     );
   }

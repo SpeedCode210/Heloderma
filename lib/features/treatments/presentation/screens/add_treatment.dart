@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
-import 'package:heloderma/core/theme/styles.dart' as Styles;
-import 'package:heloderma/core/widgets/my_textfield.dart';
-import 'package:heloderma/core/constants/icons.dart';
-import 'package:heloderma/features/treatments/data/models/treatment.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/constants/icons.dart';
+import '../../../../core/theme/colors.dart' as HelodermaColors;
+import '../../../../core/theme/styles.dart' as Styles;
+import '../../../../core/widgets/my_textfield.dart';
+import '../../data/models/treatment.dart';
+import '../../logic/treatment_cubit.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
   final Treatment? treatment;
@@ -86,7 +89,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final medication = _medicationController.text.trim();
     final dose = _doseController.text.trim();
 
@@ -108,7 +111,8 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     }
 
     final condition = _conditionController.text.trim();
-    final t = widget.treatment ??
+    final t =
+        widget.treatment ??
         Treatment(
           medication: medication,
           dose: dose,
@@ -129,10 +133,18 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       t.startDate = _startDate;
       t.endDate = _endDate;
       t.remind = _remind;
-      t.syncDoses();
     }
 
-    Navigator.pop(context, t);
+    final result = _editing
+        ? await context.read<TreatmentCubit>().updateTreatment(t)
+        : await context.read<TreatmentCubit>().addTreatment(t);
+    if (!mounted) return;
+    if (result.state) {
+      Navigator.pop(context);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message)));
+    }
   }
 
   Widget _timeChip(String label) {

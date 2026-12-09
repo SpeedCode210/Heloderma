@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "237670098225",
+    "project_id": "heloderma-5efcb",
+    "storage_bucket": "heloderma-5efcb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:237670098225:android:6d3e7b33b611259f497c10",
+        "android_client_info": {
+          "package_name": "com.example.heloderma"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASMf3H8V_IPyLJNWs_79fzO1AyWUrVmEk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

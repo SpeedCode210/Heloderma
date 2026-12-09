@@ -1,37 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
-import 'package:heloderma/core/theme/styles.dart' as Styles;
-import 'package:heloderma/core/constants/icons.dart';
-import 'package:heloderma/features/treatments/data/models/treatment.dart';
-import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
-import 'package:heloderma/features/treatments/presentation/widgets/status_circle.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/icons.dart';
+import '../../../../core/theme/colors.dart' as HelodermaColors;
+import '../../../../core/theme/styles.dart' as Styles;
+import '../../data/models/treatment.dart';
+import '../../logic/treatment_cubit.dart';
+import '../widgets/status_circle.dart';
+import 'add_treatment.dart';
 
-class TreatmentDetailScreen extends StatefulWidget {
+class TreatmentDetailScreen extends StatelessWidget {
   final Treatment treatment;
   const TreatmentDetailScreen({super.key, required this.treatment});
 
-  @override
-  State<TreatmentDetailScreen> createState() => _TreatmentDetailState();
-}
+  static const _letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-class _TreatmentDetailState extends State<TreatmentDetailScreen> {
-  final List<String> _letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-  Future<void> _edit() async {
-    await Navigator.of(context).push(
+  Future<void> _edit(BuildContext context, Treatment treatment) {
+    return Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => AddTreatmentScreen(treatment: widget.treatment),
+        builder: (_) => AddTreatmentScreen(treatment: treatment),
       ),
     );
-    if (mounted) setState(() {});
   }
 
-  String _todayStatus(Treatment t) {
-    if (t.doseStatus.isNotEmpty && t.doseStatus.every((s) => s == 'taken')) {
+  String _todayStatus(Treatment treatment) {
+    final statuses = treatment.today
+        .map((dose) => dose['status'] as String? ?? 'pending')
+        .toList();
+    if (statuses.isNotEmpty && statuses.every((status) => status == 'taken')) {
       return 'taken';
     }
-    if (t.doseStatus.contains('missed')) return 'missed';
+    if (statuses.contains('missed')) return 'missed';
     return 'pending';
   }
 
@@ -44,15 +43,21 @@ class _TreatmentDetailState extends State<TreatmentDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 13, color: Colors.grey.shade600)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+          ),
           const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 16, color: HelodermaColors.darkBlue)),
+          Text(
+            value,
+            style: TextStyle(fontSize: 16, color: HelodermaColors.darkBlue),
+          ),
         ],
       ),
     );
   }
 
-  Widget _previousDays(Treatment t) {
+  Widget _previousDays(Treatment treatment) {
     final today = DateUtils.dateOnly(DateTime.now());
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -60,15 +65,13 @@ class _TreatmentDetailState extends State<TreatmentDetailScreen> {
         for (int i = 0; i < 7; i++)
           statusCircle(
             _letters[DateUtils.addDaysToDate(today, i - 6).weekday % 7],
-            i < 6 ? t.history[i] : _todayStatus(t),
+            i < 6 ? treatment.history[i] : _todayStatus(treatment),
           ),
       ],
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.treatment;
+  Widget _buildDetails(BuildContext context, Treatment treatment) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -86,7 +89,7 @@ class _TreatmentDetailState extends State<TreatmentDetailScreen> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      t.medication,
+                      treatment.medication,
                       style: Styles.H1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -97,30 +100,32 @@ class _TreatmentDetailState extends State<TreatmentDetailScreen> {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
-                    _info('Condition', t.condition),
-                    _info('Dose', '${t.dose} mg'),
-                    _info('Frequency', t.periodLabel),
-                    _info('Times', t.times.join(', ')),
-                    _info('Start', Treatment.formatDate(t.startDate)),
+                    _info('Condition', treatment.condition),
+                    _info('Dose', '${treatment.dose} mg'),
+                    _info('Frequency', treatment.periodLabel),
+                    _info('Times', treatment.times.join(', ')),
+                    _info('Start', Treatment.formatDate(treatment.startDate)),
                     _info(
                       'End',
-                      t.endDate == null
+                      treatment.endDate == null
                           ? 'Lifetime treatment (no end date)'
-                          : Treatment.formatDate(t.endDate!),
+                          : Treatment.formatDate(treatment.endDate!),
                     ),
-                    _info('Reminders', t.remind ? 'On' : 'Off'),
+                    _info('Reminders', treatment.remind ? 'On' : 'Off'),
                     const SizedBox(height: 24),
                     Text(
                       'Previous days',
-                      style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
+                      style: Styles.H3.copyWith(
+                        color: HelodermaColors.darkBlue,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    _previousDays(t),
+                    _previousDays(treatment),
                   ],
                 ),
               ),
               ElevatedButton(
-                onPressed: _edit,
+                onPressed: () => _edit(context, treatment),
                 style: Styles.blueButtonStyle,
                 child: const Text(
                   'Edit treatment',
@@ -131,6 +136,21 @@ class _TreatmentDetailState extends State<TreatmentDetailScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
+      builder: (context, state) {
+        final treatments =
+            (state['data'] as List?)?.cast<Treatment>() ?? <Treatment>[];
+        final current = treatments.where((item) => item.id == treatment.id);
+        return _buildDetails(
+          context,
+          current.isEmpty ? treatment : current.first,
+        );
+      },
     );
   }
 }
