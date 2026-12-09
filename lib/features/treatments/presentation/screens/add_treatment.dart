@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/icons.dart';
+import '../../../../core/services/medication_service.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
 import '../../../../core/theme/styles.dart' as Styles;
 import '../../../../core/widgets/my_textfield.dart';
 import '../../data/models/treatment.dart';
+import '../../logic/medication_search_cubit.dart';
 import '../../logic/treatment_cubit.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
@@ -18,12 +20,14 @@ class AddTreatmentScreen extends StatefulWidget {
 }
 
 class _AddTreatmentState extends State<AddTreatmentScreen> {
+  late final MedicationSearchCubit _medicationSearchCubit;
   late final TextEditingController _medicationController;
   late final TextEditingController _doseController;
   late final TextEditingController _conditionController;
+  late final FocusNode _medicationFocusNode;
 
-  late int _periodDays;
-  late DateTime _startDate;
+  int? _periodDays;
+  DateTime? _startDate;
   DateTime? _endDate;
   late List<String> _times;
   late bool _remind;
@@ -33,19 +37,31 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   @override
   void initState() {
     super.initState();
+    _medicationSearchCubit = MedicationSearchCubit(MedicationService());
+
     final t = widget.treatment;
-    _medicationController = TextEditingController(
-      text: t?.medication ?? 'Metformin',
-    );
-    _doseController = TextEditingController(text: t?.dose ?? '850');
-    _conditionController = TextEditingController(
-      text: t?.condition ?? 'Type 2 diabetes',
-    );
-    _periodDays = t?.periodDays ?? 1;
-    _startDate = t?.startDate ?? DateTime(2026, 11, 5);
+    _medicationController = TextEditingController(text: t?.medication ?? '');
+    _medicationFocusNode = FocusNode();
+    _doseController = TextEditingController(text: t?.dose ?? '');
+    _conditionController = TextEditingController(text: t?.condition ?? '');
+    _periodDays = t?.periodDays;
+    _startDate = t?.startDate;
     _endDate = t?.endDate;
-    _times = t != null ? List.of(t.times) : ['8:00 AM', '8:00 PM'];
-    _remind = t?.remind ?? true;
+    _times = t != null ? List.of(t.times) : [];
+    _remind = t?.remind ?? false;
+  }
+
+  Future<Iterable<String>> _medicationOptions(TextEditingValue value) async {
+    final query = value.text.trim();
+    if (query.isEmpty) {
+      _medicationSearchCubit.clear();
+      return const [];
+    }
+
+    _medicationSearchCubit.clear();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    if (!mounted || query != _medicationController.text.trim()) return const [];
+    return _medicationSearchCubit.search(query);
   }
 
   String _formatTime(TimeOfDay time) {
@@ -56,7 +72,8 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Future<void> _pickDate({required bool isStart}) async {
-    final initialDate = isStart ? _startDate : (_endDate ?? _startDate);
+    final initialDate =
+        (isStart ? _startDate : (_endDate ?? _startDate)) ?? DateTime.now();
     final date = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -98,9 +115,13 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       error = 'Please enter the medication name.';
     } else if (double.tryParse(dose) == null) {
       error = 'Please enter the dose as a number (in mg).';
+    } else if (_periodDays == null) {
+      error = 'Please select the treatment frequency.';
+    } else if (_startDate == null) {
+      error = 'Please select a start date.';
     } else if (_times.isEmpty) {
       error = 'Add at least one time.';
-    } else if (_endDate != null && _endDate!.isBefore(_startDate)) {
+    } else if (_endDate != null && _endDate!.isBefore(_startDate!)) {
       error = 'The end date must be after the start date.';
     }
 
@@ -116,10 +137,10 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
         Treatment(
           medication: medication,
           dose: dose,
-          periodDays: _periodDays,
+          periodDays: _periodDays!,
           times: List.of(_times),
           condition: condition,
-          startDate: _startDate,
+          startDate: _startDate!,
           endDate: _endDate,
           remind: _remind,
         );
@@ -127,10 +148,10 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     if (widget.treatment != null) {
       t.medication = medication;
       t.dose = dose;
-      t.periodDays = _periodDays;
+      t.periodDays = _periodDays!;
       t.times = List.of(_times);
       t.condition = condition;
-      t.startDate = _startDate;
+      t.startDate = _startDate!;
       t.endDate = _endDate;
       t.remind = _remind;
     }
@@ -145,6 +166,86 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(result.message)));
     }
+  }
+
+  Widget _medicationAutocompleteField() {
+    return BlocBuilder<MedicationSearchCubit, MedicationSearchState>(
+      builder: (context, state) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _label('Medication'),
+            RawAutocomplete<String>(
+              textEditingController: _medicationController,
+              focusNode: _medicationFocusNode,
+              optionsBuilder: _medicationOptions,
+              fieldViewBuilder:
+                  (context, controller, focusNode, onFieldSubmitted) {
+                    return TextFormField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      onFieldSubmitted: (_) => onFieldSubmitted(),
+                      decoration: _decoration(
+                        hintText: 'e.g. Metformin',
+                        suffixIcon: state.isLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                    );
+                  },
+              optionsViewBuilder: (context, onSelected, options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 4,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 200),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        children: [
+                          for (final suggestion in options)
+                            ListTile(
+                              dense: true,
+                              title: Text(suggestion),
+                              onTap: () {
+                                onSelected(suggestion);
+                                _medicationSearchCubit.clear();
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            if (state.error != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 8, top: 6),
+                child: Text(
+                  'Suggestions unavailable: ${state.error}',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _timeChip(String label) {
@@ -243,7 +344,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
           ],
-          decoration: _decoration(suffixText: 'mg'),
+          decoration: _decoration(hintText: 'e.g. 850', suffixText: 'mg'),
         ),
       ],
     );
@@ -255,9 +356,10 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       children: [
         _label('Frequency'),
         DropdownButtonFormField<int>(
-          value: _periodDays,
+          initialValue: _periodDays,
           isExpanded: true,
           decoration: _decoration(),
+          hint: const Text('e.g. Every day'),
           items: [
             for (final e in Treatment.periods.entries)
               DropdownMenuItem(
@@ -343,7 +445,9 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
 
   @override
   void dispose() {
+    _medicationSearchCubit.close();
     _medicationController.dispose();
+    _medicationFocusNode.dispose();
     _doseController.dispose();
     _conditionController.dispose();
     super.dispose();
@@ -351,119 +455,134 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    _editing ? 'Edit treatment' : 'Add treatment',
-                    style: Styles.H1,
-                  ),
-                ],
-              ),
-              Expanded(
-                child: ListView(
+    return BlocProvider.value(
+      value: _medicationSearchCubit,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Form(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          helodermaTextField(
-                            title: 'Medication',
-                            controller: _medicationController,
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: _doseField()),
-                              const SizedBox(width: 10),
-                              Expanded(child: _frequencyField()),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _label('Times', bottom: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  for (final time in _times) _timeChip(time),
-                                  _addChip(),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          helodermaTextField(
-                            title: 'Condition',
-                            controller: _conditionController,
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _dateField(
-                                  title: 'Start',
-                                  date: _startDate,
-                                  onTap: () => _pickDate(isStart: true),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _dateField(
-                                  title: 'End',
-                                  date: _endDate,
-                                  hintText: 'Ongoing',
-                                  onTap: () => _pickDate(isStart: false),
-                                  onClear: () =>
-                                      setState(() => _endDate = null),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8, top: 6),
-                            child: Text(
-                              'Leave the end date empty for a lifetime treatment (no end date).',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _reminderRow(),
-                        ],
-                      ),
+                    IconButton(
+                      icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 16),
+                    Text(
+                      _editing ? 'Edit treatment' : 'Add treatment',
+                      style: Styles.H1,
                     ),
                   ],
                 ),
-              ),
-              ElevatedButton(
-                onPressed: _save,
-                style: Styles.blueButtonStyle,
-                child: Text(
-                  _editing ? 'Save changes' : 'Save treatment',
-                  style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      Form(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _medicationAutocompleteField(),
+                            const SizedBox(height: 16),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: _doseField()),
+                                const SizedBox(width: 10),
+                                Expanded(child: _frequencyField()),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _label('Times', bottom: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    if (_times.isEmpty)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                        ),
+                                        child: Text(
+                                          'e.g. 8:00 AM',
+                                          style: TextStyle(
+                                            color: Colors.grey,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    for (final time in _times) _timeChip(time),
+                                    _addChip(),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            helodermaTextField(
+                              title: 'Condition',
+                              hintText: 'e.g. Type 2 diabetes',
+                              controller: _conditionController,
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _dateField(
+                                    title: 'Start',
+                                    date: _startDate,
+                                    hintText: 'Select start date',
+                                    onTap: () => _pickDate(isStart: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _dateField(
+                                    title: 'End',
+                                    date: _endDate,
+                                    hintText: 'Ongoing',
+                                    onTap: () => _pickDate(isStart: false),
+                                    onClear: () =>
+                                        setState(() => _endDate = null),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8, top: 6),
+                              child: Text(
+                                'Leave the end date empty for a lifetime treatment (no end date).',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _reminderRow(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                ElevatedButton(
+                  onPressed: _save,
+                  style: Styles.blueButtonStyle,
+                  child: Text(
+                    _editing ? 'Save changes' : 'Save treatment',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
