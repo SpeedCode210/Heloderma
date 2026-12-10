@@ -79,8 +79,9 @@ class _FolderScreenState extends State<FolderScreen> {
                   style: const TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
                   spacing: 8,
+                  runSpacing: 8,
                   children: [
                     for (int i = 0; i < 7; i++)
                       statusCircle(
