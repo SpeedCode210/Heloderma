@@ -64,7 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '237670098225',
     projectId: 'heloderma-5efcb',
     storageBucket: 'heloderma-5efcb.firebasestorage.app',
-    iosBundleId: 'com.example.heloderma',
+    iosBundleId: 'com.heloderma.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '237670098225',
     projectId: 'heloderma-5efcb',
     storageBucket: 'heloderma-5efcb.firebasestorage.app',
-    iosBundleId: 'com.example.heloderma',
+    iosBundleId: 'com.heloderma.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

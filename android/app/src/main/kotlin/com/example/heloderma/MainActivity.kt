@@ -1,4 +1,4 @@
-package com.example.heloderma
+package com.heloderma.app
 
 import io.flutter.embedding.android.FlutterActivity
 
