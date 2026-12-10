@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/services/disease_service.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
-import 'package:heloderma/core/widgets/my_textfield.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 
 import 'package:heloderma/core/constants/icons.dart';
 
+import '../../data/conditions_db.dart';
 import '../../logic/disease_search_cubit.dart';
 
 class NewFolderScreen extends StatefulWidget {
@@ -19,9 +20,11 @@ class NewFolderScreen extends StatefulWidget {
 class _NewFolderState extends State<NewFolderScreen> {
   late final DiseaseSearchCubit _diseaseSearchCubit;
   late final TextEditingController _conditionNameController;
+  late final TextEditingController _followedSinceController;
   late final FocusNode _conditionFocusNode;
 
   int _selectedIcon = 0;
+  bool _saving = false;
 
   final List<String> _icons = [
     'assets/conditions/bone.svg',
@@ -37,6 +40,9 @@ class _NewFolderState extends State<NewFolderScreen> {
     super.initState();
     _diseaseSearchCubit = DiseaseSearchCubit(DiseaseService());
     _conditionNameController = TextEditingController();
+    _followedSinceController = TextEditingController(
+      text: DateTime.now().year.toString(),
+    );
     _conditionFocusNode = FocusNode();
   }
 
@@ -148,10 +154,57 @@ class _NewFolderState extends State<NewFolderScreen> {
     );
   }
 
+  Future<void> _saveFolder() async {
+    final name = _conditionNameController.text.trim();
+    final yearText = _followedSinceController.text.trim();
+    final year = int.tryParse(yearText);
+
+    if (name.isEmpty) {
+      _showMessage('Please enter a condition name.');
+      return;
+    }
+    if (year == null || year < 1900 || year > DateTime.now().year) {
+      _showMessage('Enter a valid followed-since year.');
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      final existing = await ConditionDB.instance.getRecords(
+        where: 'LOWER(title) = ?',
+        whereArgs: [name.toLowerCase()],
+      );
+      if (existing.isNotEmpty) {
+        _showMessage('A folder for this condition already exists.');
+        return;
+      }
+
+      await ConditionDB.instance.insertRecord({
+        'title': name,
+        'icon': _icons[_selectedIcon],
+        'followed_since': DateTime(year).toIso8601String(),
+        'created_at': DateTime.now().toIso8601String(),
+      });
+
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      _showMessage('Unable to save folder: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   void dispose() {
     _diseaseSearchCubit.close();
     _conditionNameController.dispose();
+    _followedSinceController.dispose();
     _conditionFocusNode.dispose();
     super.dispose();
   }
@@ -223,9 +276,35 @@ class _NewFolderState extends State<NewFolderScreen> {
                                 ),
                             ],
                           ),
-                          helodermaTextField(
-                            title: 'Followed since',
-                            hintText: '2026',
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              'Followed since',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ),
+                          TextFormField(
+                            controller: _followedSinceController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(4),
+                            ],
+                            decoration: InputDecoration(
+                              hintText: 'e.g. ${DateTime.now().year}',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: BorderSide(
+                                  color: Colors.grey.shade300,
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -234,11 +313,11 @@ class _NewFolderState extends State<NewFolderScreen> {
                 ),
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: _saving ? null : _saveFolder,
                 style: Styles.blueButtonStyle,
-                child: const Text(
-                  'Save Document',
-                  style: TextStyle(color: Colors.white),
+                child: Text(
+                  _saving ? 'Saving...' : 'Save Folder',
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],

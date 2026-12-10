@@ -9,7 +9,9 @@ import '../../data/models/document.dart';
 import '../../logic/document_cubit.dart';
 
 class DocumentsList extends StatelessWidget {
-  const DocumentsList({super.key});
+  final int conditionId;
+
+  const DocumentsList({super.key, required this.conditionId});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,9 @@ class DocumentsList extends StatelessWidget {
         if (status == 'error') {
           return Center(child: Text(state['message'] as String));
         }
-        final documents = state['data'] as List<Document>;
+        final documents = (state['data'] as List<Document>)
+            .where((document) => document.conditionId == conditionId)
+            .toList();
         if (documents.isEmpty) {
           return Center(
             child: Text(

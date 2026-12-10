@@ -8,6 +8,8 @@ import 'package:heloderma/features/conditions/presentation/screens/folder_screen
 
 import 'package:heloderma/core/constants/icons.dart';
 
+import '../../data/conditions_db.dart';
+
 class FoldersPage extends StatefulWidget {
   const FoldersPage({super.key});
 
@@ -15,45 +17,54 @@ class FoldersPage extends StatefulWidget {
   State<FoldersPage> createState() => _FoldersPageState();
 }
 
-class FolderInfo {
-  String name;
-  DateTime startTime;
-  int visits;
-  int documents;
-  int treatments;
-  String iconName;
-
-  FolderInfo({
-    required this.name,
-    required this.startTime,
-    required this.visits,
-    required this.documents,
-    required this.treatments,
-    required this.iconName,
-  });
-}
-
 class _FoldersPageState extends State<FoldersPage> {
-  final List<FolderInfo> _folders = [
-    FolderInfo(
-      name: 'Hypertension',
-      startTime: DateTime(2019),
-      visits: 4,
-      documents: 9,
-      treatments: 1,
-      iconName: 'assets/conditions/heart.svg',
-    ),
-    FolderInfo(
-      name: 'Type 2 diabetes',
-      startTime: DateTime(2021),
-      visits: 6,
-      documents: 14,
-      treatments: 2,
-      iconName: 'assets/conditions/drop-blue.svg',
-    ),
-  ];
+  late Future<List<Map<String, dynamic>>> _foldersFuture;
 
-  Widget _folderWidget(FolderInfo info, BuildContext context) {
+  @override
+  void initState() {
+    super.initState();
+    _foldersFuture = ConditionDB.instance.getWithCounts();
+  }
+
+  Future<void> _openNewFolder() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'new_folder'),
+        builder: (_) => const NewFolderScreen(),
+      ),
+    );
+    if (created == true && mounted) {
+      setState(() {
+        _foldersFuture = ConditionDB.instance.getWithCounts();
+      });
+    }
+  }
+
+  Future<void> _openFolder(Map<String, dynamic> folder) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'condition_folder'),
+        builder: (_) => FolderScreen(
+          conditionId: folder['id'] as int,
+          conditionName: folder['title'] as String,
+          conditionIcon: folder['icon'] as String?,
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {
+        _foldersFuture = ConditionDB.instance.getWithCounts();
+      });
+    }
+  }
+
+  Widget _folderWidget(Map<String, dynamic> info, BuildContext context) {
+    final name = info['title'] as String;
+    final iconName = info['icon'] as String?;
+    final followedSince =
+        DateTime.tryParse(info['followed_since'] as String? ?? '') ??
+        DateTime.parse(info['created_at'] as String);
+
     return Column(
       children: [
         Row(
@@ -75,15 +86,7 @@ class _FoldersPageState extends State<FoldersPage> {
           ],
         ),
         GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                settings: const RouteSettings(name: 'condition_folder'),
-                builder: (_) => FolderScreen(conditionName: info.name),
-              ),
-            );
-          },
+          onTap: () => _openFolder(info),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.only(
@@ -103,23 +106,25 @@ class _FoldersPageState extends State<FoldersPage> {
                       // APRÈS
                       Container(
                         decoration: BoxDecoration(
-                          color: info.iconName.contains('blue')
-                              ? HelodermaColors.bgBlue
-                              : HelodermaColors.bgPink,
+                          color: HelodermaColors.bgPink,
                           borderRadius: BorderRadius.circular(1000),
                         ),
                         child: Padding(
                           padding: EdgeInsets.all(12),
-                          child: svgIcon(info.iconName),
+                          child: svgIcon(
+                            iconName == null || iconName.isEmpty
+                                ? 'assets/conditions/heart.svg'
+                                : iconName,
+                          ),
                         ),
                       ),
                       SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(info.name, style: Styles.H2),
+                          Text(name, style: Styles.H2),
                           Text(
-                            'Followed since ${DateFormat("yyyy").format(info.startTime)}',
+                            'Followed since ${DateFormat("yyyy").format(followedSince)}',
                             style: TextStyle(color: Colors.grey[600]!),
                           ),
                         ],
@@ -147,7 +152,7 @@ class _FoldersPageState extends State<FoldersPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '12',
+                                '${info['visits_count'] ?? 0}',
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
@@ -158,7 +163,7 @@ class _FoldersPageState extends State<FoldersPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '12',
+                                '${info['documents_count'] ?? 0}',
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
@@ -169,7 +174,7 @@ class _FoldersPageState extends State<FoldersPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '12',
+                                '${info['treatments_count'] ?? 0}',
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
@@ -275,30 +280,58 @@ class _FoldersPageState extends State<FoldersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Folders', style: Styles.H1, textAlign: TextAlign.start),
-            Text('One folder per condition', textAlign: TextAlign.start),
-            SizedBox(height: 24),
-            for (var folder in _folders) _folderWidget(folder, context),
-
-            _newFolderButton(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    settings: const RouteSettings(name: 'new_folder'),
-                    builder: (_) => NewFolderScreen(),
-                  ),
-                );
-              },
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _foldersFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Unable to load folders: ${snapshot.error}'),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _foldersFuture = ConditionDB.instance.getWithCounts();
+                    });
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          );
+        }
+
+        final folders = snapshot.data ?? [];
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Folders', style: Styles.H1, textAlign: TextAlign.start),
+                const Text('One folder per condition'),
+                const SizedBox(height: 24),
+                if (folders.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Text(
+                      'No folders yet',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+                  ),
+                for (final folder in folders) _folderWidget(folder, context),
+                _newFolderButton(onTap: _openNewFolder),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

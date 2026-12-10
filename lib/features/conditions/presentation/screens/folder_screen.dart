@@ -15,9 +15,16 @@ import 'package:heloderma/features/visits/logic/visit_cubit.dart';
 import 'package:heloderma/core/constants/icons.dart';
 
 class FolderScreen extends StatefulWidget {
+  final int conditionId;
   final String conditionName;
+  final String? conditionIcon;
 
-  const FolderScreen({super.key, required this.conditionName});
+  const FolderScreen({
+    super.key,
+    required this.conditionId,
+    required this.conditionName,
+    this.conditionIcon,
+  });
 
   @override
   State<FolderScreen> createState() => _FolderScreenState();
@@ -153,7 +160,10 @@ class _FolderScreenState extends State<FolderScreen> {
           if (status == 'error') {
             return Center(child: Text(state['message'] as String));
           }
-          final visits = (state['data'] as List).cast<Map<String, dynamic>>();
+          final visits = (state['data'] as List)
+              .cast<Map<String, dynamic>>()
+              .where((visit) => visit['condition_id'] == widget.conditionId)
+              .toList();
           if (visits.isEmpty) {
             return const Center(child: Text('No visits yet'));
           }
@@ -165,7 +175,7 @@ class _FolderScreenState extends State<FolderScreen> {
       );
     }
     if (_selectedTab == 1) {
-      return const DocumentsList();
+      return DocumentsList(conditionId: widget.conditionId);
     }
     if (_selectedTab == 2) {
       return BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
@@ -177,7 +187,10 @@ class _FolderScreenState extends State<FolderScreen> {
           if (status == 'error') {
             return Center(child: Text(state['message'] as String));
           }
-          final treatments = (state['data'] as List).cast<Treatment>();
+          final treatments = (state['data'] as List)
+              .cast<Treatment>()
+              .where((treatment) => treatment.conditionId == widget.conditionId)
+              .toList();
           if (treatments.isEmpty) {
             return const Center(child: Text('No treatments yet'));
           }
@@ -216,7 +229,12 @@ class _FolderScreenState extends State<FolderScreen> {
                   ),
                   child: Padding(
                     padding: EdgeInsets.all(12),
-                    child: svgIcon('assets/treatments/pill-red.svg'),
+                    child: svgIcon(
+                      widget.conditionIcon == null ||
+                              widget.conditionIcon!.isEmpty
+                          ? 'assets/conditions/heart.svg'
+                          : widget.conditionIcon!,
+                    ),
                   ),
                 ),
                 SizedBox(width: 16),
