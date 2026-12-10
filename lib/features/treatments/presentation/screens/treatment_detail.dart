@@ -15,12 +15,15 @@ class TreatmentDetailScreen extends StatelessWidget {
 
   static const _letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-  Future<void> _edit(BuildContext context, Treatment treatment) {
-    return Navigator.of(context).push<void>(
+  Future<void> _edit(BuildContext context, Treatment treatment) async {
+    final deleted = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AddTreatmentScreen(treatment: treatment),
       ),
     );
+    if (deleted == true && context.mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   String _todayStatus(Treatment treatment) {

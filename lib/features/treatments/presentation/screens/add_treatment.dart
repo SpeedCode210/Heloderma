@@ -168,6 +168,44 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     }
   }
 
+  Future<void> _deleteTreatment() async {
+    final treatment = widget.treatment!;
+    final treatmentId = treatment.id!;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete treatment?'),
+        content: Text('Delete ${treatment.medication}? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    final result = await context.read<TreatmentCubit>().deleteTreatment(
+      treatmentId,
+    );
+    if (!mounted) return;
+    if (result.state) {
+      Navigator.of(context).pop(true);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message)));
+    }
+  }
+
   Widget _medicationAutocompleteField() {
     return BlocBuilder<MedicationSearchCubit, MedicationSearchState>(
       builder: (context, state) {
@@ -581,6 +619,18 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
+                if (_editing) ...[
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _deleteTreatment,
+                    child: Text(
+                      'Delete treatment',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
