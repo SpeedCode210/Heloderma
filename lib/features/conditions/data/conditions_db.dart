@@ -1,6 +1,6 @@
 import '../../../core/database/db_base.dart';
 
-class ConditionDB extends DBBaseTable{
+class ConditionDB extends DBBaseTable {
   ConditionDB._();
   static final ConditionDB instance = ConditionDB._();
 
@@ -31,4 +31,17 @@ class ConditionDB extends DBBaseTable{
     ''');
   }
 
+  Future<int?> findOrCreateId(String title) async {
+    final name = title.trim();
+    if (name.isEmpty) return null;
+    final found = await getRecords(
+      where: 'LOWER(title) = ?',
+      whereArgs: [name.toLowerCase()],
+    );
+    if (found.isNotEmpty) return found.first['id'] as int;
+    return insertRecord({
+      'title': name,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
 }

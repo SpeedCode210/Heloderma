@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/features/documents/presentation/screens/add_document.dart';
+import 'package:heloderma/features/documents/presentation/widgets/documents_list.dart';
 import 'package:heloderma/features/visits/presentation/screens/add_visit.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:intl/intl.dart';
 import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
+import 'package:heloderma/features/treatments/data/models/treatment.dart';
+import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
+import 'package:heloderma/features/treatments/presentation/widgets/status_circle.dart';
+import 'package:heloderma/features/visits/logic/visit_cubit.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
 
@@ -15,136 +21,26 @@ class FolderScreen extends StatefulWidget {
   State<FolderScreen> createState() => _FolderScreenState();
 }
 
-class TreatmentInfo {
-  String name;
-  String details;
-  List<String> days;
-
-  TreatmentInfo({
-    required this.name,
-    required this.details,
-    required this.days,
-  });
-}
-
-class DocumentInfo {
-  String name;
-  DateTime dateTime;
-
-  DocumentInfo({required this.name, required this.dateTime});
-}
-
-class VisitInfo {
-  DateTime dateTime;
-  String doctorName;
-  String specialty;
-  String comment;
-  bool checked;
-  VisitInfo({
-    required this.dateTime,
-    required this.doctorName,
-    required this.specialty,
-    required this.comment,
-    required this.checked,
-  });
-}
-
 class _FolderScreenState extends State<FolderScreen> {
   int _selectedTab = 0;
 
   final List<String> _labels = ['Visit', 'Document', 'Treatment'];
 
-  final List<DocumentInfo> _documents = [
-    DocumentInfo(name: "Blood Test", dateTime: DateTime(2026, 11, 02)),
-    DocumentInfo(name: "Thyroid Assessment", dateTime: DateTime(2026, 11, 04)),
-    DocumentInfo(
-      name: "Blood Pressure Prescription",
-      dateTime: DateTime(2026, 11, 10),
-    ),
-  ];
-
-  final List<VisitInfo> _visits = [
-    VisitInfo(
-      dateTime: DateTime(2026, 7, 2),
-      doctorName: 'Dr Meziane',
-      specialty: 'Endocrinology',
-      comment: 'HbA1c 6.9%. Treatment unchanged.',
-      checked: true,
-    ),
-    VisitInfo(
-      dateTime: DateTime(2026, 1, 14),
-      doctorName: 'Dr Meziane',
-      specialty: 'Endocrinology',
-      comment: 'Annual check-up.',
-      checked: false,
-    ),
-    VisitInfo(
-      dateTime: DateTime(2025, 9, 9),
-      doctorName: 'Dr Benali',
-      specialty: 'General medicine',
-      comment: 'Fatigue, tests prescribed.',
-      checked: false,
-    ),
-    VisitInfo(
-      dateTime: DateTime(2025, 3, 3),
-      doctorName: 'Dr Meziane',
-      specialty: 'Endocrinology',
-      comment: 'Quarterly follow-up.',
-      checked: false,
-    ),
-  ];
-
-  final List<TreatmentInfo> _diabetes = [
-    TreatmentInfo(
-      name: 'Metformin',
-      details: '850 mg · twice a day · 8 AM, 8 PM',
-      days: ['taken', 'taken', 'taken', 'taken', 'taken', 'missed', 'pending'],
-    ),
-    TreatmentInfo(
-      name: 'Atorvastatin',
-      details: '20 mg · once a day · 10:00 PM',
-      days: ['taken', 'taken', 'missed', 'taken', 'taken', 'taken', 'pending'],
-    ),
-  ];
   final List<String> _daysWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-  String _nextStatus(String status) {
-    if (status == 'taken') return 'missed';
-    if (status == 'pending') return 'taken';
+  String _todayStatus(Treatment treatment) {
+    final statuses = treatment.today
+        .map((dose) => dose['status'] as String? ?? 'pending')
+        .toList();
+    if (statuses.isNotEmpty && statuses.every((status) => status == 'taken')) {
+      return 'taken';
+    }
+    if (statuses.contains('missed')) return 'missed';
     return 'pending';
   }
 
-  Widget _dayCircle(String letter, String status, void Function() onTap) {
-    Color bgColor = Colors.transparent;
-    Color borderColor = Colors.grey[300]!;
-    Color textColor = Colors.grey[400]!;
-
-    if (status == 'taken') {
-      bgColor = HelodermaColors.blue;
-      borderColor = HelodermaColors.blue;
-      textColor = Colors.white;
-    } else if (status == 'missed') {
-      borderColor = HelodermaColors.darkPink;
-      textColor = HelodermaColors.darkPink;
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 26,
-        height: 26,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: bgColor,
-          shape: BoxShape.circle,
-          border: Border.all(width: 1, color: borderColor),
-        ),
-        child: Text(letter, style: TextStyle(color: textColor, fontSize: 12)),
-      ),
-    );
-  }
-
-  Widget _treatmentWidget(TreatmentInfo t, Color bg, Color iconColor) {
+  Widget _treatmentWidget(Treatment treatment) {
+    final today = DateUtils.dateOnly(DateTime.now());
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colors.grey[200]!, width: 2)),
@@ -154,33 +50,38 @@ class _FolderScreenState extends State<FolderScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: HelodermaColors.bgBlue,
+              shape: BoxShape.circle,
+            ),
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: svgIcon(
-                iconColor == HelodermaColors.blue
-                    ? 'assets/treatments/pill-blue.svg'
-                    : 'assets/treatments/pill-red.svg',
-              ),
+              padding: const EdgeInsets.all(16),
+              child: svgIcon('assets/treatments/pill-blue.svg'),
             ),
           ),
-          SizedBox(width: 16),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.name, style: Styles.H2),
-                Text(t.details, style: TextStyle(color: Colors.grey)),
-                SizedBox(height: 10),
+                Text(treatment.medication, style: Styles.H2),
+                Text(
+                  treatment.details,
+                  style: const TextStyle(color: Colors.grey),
+                ),
+                const SizedBox(height: 10),
                 Row(
-                  spacing: 10,
+                  spacing: 8,
                   children: [
                     for (int i = 0; i < 7; i++)
-                      _dayCircle(_daysWeek[i], t.days[i], () {
-                        setState(() {
-                          t.days[i] = _nextStatus(t.days[i]);
-                        });
-                      }),
+                      statusCircle(
+                        _daysWeek[DateUtils.addDaysToDate(
+                              today,
+                              i - 6,
+                            ).weekday %
+                            7],
+                        i < 6 ? treatment.history[i] : _todayStatus(treatment),
+                      ),
                   ],
                 ),
               ],
@@ -191,38 +92,16 @@ class _FolderScreenState extends State<FolderScreen> {
     );
   }
 
-  Widget _documentWidget(DocumentInfo info) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey[200]!, width: 2)),
-      ),
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: HelodermaColors.bgPink,
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: svgIcon('assets/sharing/document.svg'),
-            ),
-          ),
-          SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(info.name, style: Styles.H3),
-              Text(DateFormat('dd MMM, yyyy').format(info.dateTime)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _visitWidget(Map<String, dynamic> visit) {
+    final date = DateTime.parse(visit['visited_at'] as String);
+    final doctor = visit['clinic_or_doctor'] as String? ?? '';
+    final specialty = visit['specialty'] as String? ?? '';
+    final summary = visit['summary'] as String? ?? '';
+    final subtitle = [
+      doctor,
+      specialty,
+    ].where((value) => value.isNotEmpty).join(' - ');
 
-  Widget _visitWidget(VisitInfo info) {
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(width: 2, color: Colors.grey[200]!)),
@@ -231,32 +110,28 @@ class _FolderScreenState extends State<FolderScreen> {
       child: Row(
         children: [
           Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                width: 1,
-                color: (info.checked
-                    ? HelodermaColors.darkPink
-                    : Colors.grey[300]!),
-              ),
-              color: info.checked ? HelodermaColors.darkPink : Colors.white,
+            decoration: const BoxDecoration(
+              color: HelodermaColors.bgBlue,
+              shape: BoxShape.circle,
             ),
-            child: SizedBox(width: 24, height: 24),
+            padding: const EdgeInsets.all(12),
+            child: Icon(
+              Icons.medical_services_outlined,
+              color: HelodermaColors.blue,
+            ),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  DateFormat('MMM dd, yyyy').format(info.dateTime),
-                  style: Styles.H3,
-                ),
-                Text(
-                  '${info.doctorName} - ${info.specialty}',
-                  style: TextStyle(color: HelodermaColors.darkBlue),
-                ),
-                Text(info.comment),
+                Text(DateFormat('MMM dd, yyyy').format(date), style: Styles.H3),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: HelodermaColors.darkBlue),
+                  ),
+                if (summary.isNotEmpty) Text(summary),
               ],
             ),
           ),
@@ -265,32 +140,50 @@ class _FolderScreenState extends State<FolderScreen> {
     );
   }
 
-  Widget _getMainView() {
+  Widget _getMainView(BuildContext context) {
     if (_selectedTab == 0) {
-      return ListView(
-        children: [
-          for (int i = 0; i < _visits.length; i++) _visitWidget(_visits[i]),
-        ],
+      return BlocBuilder<VisitCubit, Map<String, dynamic>>(
+        builder: (context, state) {
+          final status = state['state'] as String;
+          if (status == 'loading') {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (status == 'error') {
+            return Center(child: Text(state['message'] as String));
+          }
+          final visits = (state['data'] as List).cast<Map<String, dynamic>>();
+          if (visits.isEmpty) {
+            return const Center(child: Text('No visits yet'));
+          }
+          return ListView.builder(
+            itemCount: visits.length,
+            itemBuilder: (context, i) => _visitWidget(visits[i]),
+          );
+        },
       );
     }
     if (_selectedTab == 1) {
-      return ListView(
-        children: [
-          for (int i = 0; i < _documents.length; i++)
-            _documentWidget(_documents[i]),
-        ],
-      );
+      return const DocumentsList();
     }
     if (_selectedTab == 2) {
-      return ListView(
-        children: [
-          for (int i = 0; i < _diabetes.length; i++)
-            _treatmentWidget(
-              _diabetes[i],
-              HelodermaColors.bgPink,
-              HelodermaColors.darkPink,
-            ),
-        ],
+      return BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
+        builder: (context, state) {
+          final status = state['state'] as String;
+          if (status == 'loading') {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (status == 'error') {
+            return Center(child: Text(state['message'] as String));
+          }
+          final treatments = (state['data'] as List).cast<Treatment>();
+          if (treatments.isEmpty) {
+            return const Center(child: Text('No treatments yet'));
+          }
+          return ListView.builder(
+            itemCount: treatments.length,
+            itemBuilder: (context, i) => _treatmentWidget(treatments[i]),
+          );
+        },
       );
     }
 
@@ -375,16 +268,14 @@ class _FolderScreenState extends State<FolderScreen> {
               ),
             ),
             SizedBox(height: 8),
-            Expanded(child: _getMainView()),
+            Expanded(child: _getMainView(context)),
             ElevatedButton(
               style: Styles.blueButtonStyle,
               onPressed: () {
                 if (_selectedTab == 0) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      settings: const RouteSettings(
-                        name: 'visit_form',
-                      ),
+                      settings: const RouteSettings(name: 'visit_form'),
                       builder: (_) => AddVisitScreen(),
                     ),
                   );
@@ -392,9 +283,7 @@ class _FolderScreenState extends State<FolderScreen> {
                 if (_selectedTab == 1) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      settings: const RouteSettings(
-                        name: 'document_form',
-                      ),
+                      settings: const RouteSettings(name: 'document_form'),
                       builder: (_) => AddDocumentScreen(),
                     ),
                   );
@@ -402,9 +291,7 @@ class _FolderScreenState extends State<FolderScreen> {
                 if (_selectedTab == 2) {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      settings: const RouteSettings(
-                        name: 'treatment_form',
-                      ),
+                      settings: const RouteSettings(name: 'treatment_form'),
                       builder: (_) => AddTreatmentScreen(),
                     ),
                   );

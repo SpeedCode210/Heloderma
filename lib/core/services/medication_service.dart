@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class MedicationService {
@@ -9,18 +8,10 @@ class MedicationService {
       _ownsClient = client == null,
       _baseUrl = Uri.parse(baseUrl ?? _defaultBaseUrl);
 
-  static const _configuredBaseUrl = String.fromEnvironment(
+  static const _defaultBaseUrl = String.fromEnvironment(
     'HELODERMA_BACKEND_URL',
+    defaultValue: 'https://77.216.224.127:5000',
   );
-  static const _localBackendPort = 5010;
-
-  static String get _defaultBaseUrl {
-    if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-    final host = defaultTargetPlatform == TargetPlatform.android
-        ? '10.0.2.2'
-        : 'localhost';
-    return 'http://$host:$_localBackendPort';
-  }
 
   final http.Client _client;
   final bool _ownsClient;

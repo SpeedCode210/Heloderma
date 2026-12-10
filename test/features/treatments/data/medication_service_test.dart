@@ -4,6 +4,20 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  test('uses the configured backend by default', () async {
+    late Uri requestedUri;
+    final client = MockClient((request) async {
+      requestedUri = request.url;
+      return http.Response('["METFORMIN"]', 200);
+    });
+    addTearDown(client.close);
+    final service = MedicationService(client: client);
+
+    await service.search('met');
+
+    expect(requestedUri.origin, 'https://77.216.224.127:5000');
+  });
+
   test('requests suggestions for a single-letter prefix', () async {
     late Uri requestedUri;
     final client = MockClient((request) async {

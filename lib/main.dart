@@ -9,6 +9,8 @@ import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'features/documents/logic/document_cubit.dart';
+import 'features/visits/logic/visit_cubit.dart';
 import 'features/settings/logic/local_cubit.dart';
 import 'features/treatments/logic/treatment_cubit.dart';
 
@@ -43,6 +45,10 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => LocaleCubit()),
         BlocProvider(create: (_) => TreatmentCubit()),
+        BlocProvider(create: (_) => DocumentCubit()),
+        BlocProvider(
+          create: (context) => VisitCubit(context.read<DocumentCubit>()),
+        ),
       ],
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
