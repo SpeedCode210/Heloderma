@@ -11,12 +11,17 @@ import '../../logic/visit_cubit.dart';
 import '../../logic/visit_form_cubit.dart';
 
 class AddVisitScreen extends StatelessWidget {
-  const AddVisitScreen({super.key});
+  final String conditionName;
+
+  const AddVisitScreen({super.key, required this.conditionName});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => VisitFormCubit(context.read<VisitCubit>()),
+      create: (context) => VisitFormCubit(
+        context.read<VisitCubit>(),
+        conditionName: conditionName,
+      ),
       child: const _AddVisitView(),
     );
   }
@@ -26,9 +31,8 @@ class _AddVisitView extends StatelessWidget {
   const _AddVisitView();
 
   void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickDate(BuildContext context) async {
@@ -119,10 +123,6 @@ class _AddVisitView extends StatelessWidget {
                                     ),
                               ),
                             ],
-                          ),
-                          helodermaTextField(
-                            title: 'Condition',
-                            controller: cubit.conditionController,
                           ),
                           helodermaTextField(
                             title: 'Notes',

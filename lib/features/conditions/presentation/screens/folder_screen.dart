@@ -15,7 +15,9 @@ import 'package:heloderma/features/visits/logic/visit_cubit.dart';
 import 'package:heloderma/core/constants/icons.dart';
 
 class FolderScreen extends StatefulWidget {
-  const FolderScreen({super.key});
+  final String conditionName;
+
+  const FolderScreen({super.key, required this.conditionName});
 
   @override
   State<FolderScreen> createState() => _FolderScreenState();
@@ -218,7 +220,7 @@ class _FolderScreenState extends State<FolderScreen> {
                   ),
                 ),
                 SizedBox(width: 16),
-                Text('Type 2 diabetes', style: Styles.H1),
+                Text(widget.conditionName, style: Styles.H1),
               ],
             ),
             SizedBox(height: 16),
@@ -276,7 +278,8 @@ class _FolderScreenState extends State<FolderScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       settings: const RouteSettings(name: 'visit_form'),
-                      builder: (_) => AddVisitScreen(),
+                      builder: (_) =>
+                          AddVisitScreen(conditionName: widget.conditionName),
                     ),
                   );
                 }
@@ -284,7 +287,9 @@ class _FolderScreenState extends State<FolderScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       settings: const RouteSettings(name: 'document_form'),
-                      builder: (_) => AddDocumentScreen(),
+                      builder: (_) => AddDocumentScreen(
+                        conditionName: widget.conditionName,
+                      ),
                     ),
                   );
                 }

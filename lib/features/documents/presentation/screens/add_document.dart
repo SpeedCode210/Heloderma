@@ -11,12 +11,17 @@ import '../../logic/document_cubit.dart';
 import '../../logic/document_form_cubit.dart';
 
 class AddDocumentScreen extends StatelessWidget {
-  const AddDocumentScreen({super.key});
+  final String conditionName;
+
+  const AddDocumentScreen({super.key, required this.conditionName});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => DocumentFormCubit(context.read<DocumentCubit>()),
+      create: (context) => DocumentFormCubit(
+        context.read<DocumentCubit>(),
+        conditionName: conditionName,
+      ),
       child: const _AddDocumentView(),
     );
   }
@@ -102,10 +107,6 @@ class _AddDocumentView extends StatelessWidget {
                               date: date,
                               onTap: () => _pickDate(context),
                             ),
-                          ),
-                          helodermaTextField(
-                            title: 'Condition',
-                            controller: cubit.conditionController,
                           ),
                           helodermaTextField(
                             title: 'Notes',

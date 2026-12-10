@@ -79,10 +79,8 @@ class _FoldersPageState extends State<FoldersPage> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                settings: const RouteSettings(
-                  name: 'condition_folder',
-                ),
-                builder: (_) => FolderScreen(),
+                settings: const RouteSettings(name: 'condition_folder'),
+                builder: (_) => FolderScreen(conditionName: info.name),
               ),
             );
           },
@@ -292,9 +290,7 @@ class _FoldersPageState extends State<FoldersPage> {
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    settings: const RouteSettings(
-                      name: 'new_folder',
-                    ),
+                    settings: const RouteSettings(name: 'new_folder'),
                     builder: (_) => NewFolderScreen(),
                   ),
                 );

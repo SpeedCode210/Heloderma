@@ -6,12 +6,12 @@ import 'document_cubit.dart';
 
 class DocumentFormCubit extends AttachmentFormCubit {
   final DocumentCubit _documents;
+  final String conditionName;
 
   final titleController = TextEditingController();
-  final conditionController = TextEditingController();
   final notesController = TextEditingController();
 
-  DocumentFormCubit(this._documents);
+  DocumentFormCubit(this._documents, {required this.conditionName});
 
   Future<ReturnResult> submit() async {
     if (state.busy) return ReturnResult(state: false, message: '');
@@ -30,7 +30,7 @@ class DocumentFormCubit extends AttachmentFormCubit {
       title: title,
       file: file,
       date: state.date,
-      condition: conditionController.text,
+      condition: conditionName,
       notes: notesController.text,
     );
     if (!isClosed) emit(state.copyWith(busy: false));
@@ -40,7 +40,6 @@ class DocumentFormCubit extends AttachmentFormCubit {
   @override
   Future<void> close() {
     titleController.dispose();
-    conditionController.dispose();
     notesController.dispose();
     return super.close();
   }

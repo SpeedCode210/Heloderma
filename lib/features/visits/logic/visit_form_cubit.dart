@@ -6,13 +6,13 @@ import 'visit_cubit.dart';
 
 class VisitFormCubit extends AttachmentFormCubit {
   final VisitCubit _visits;
+  final String conditionName;
 
   final doctorController = TextEditingController();
   final specialtyController = TextEditingController();
-  final conditionController = TextEditingController();
   final notesController = TextEditingController();
 
-  VisitFormCubit(this._visits);
+  VisitFormCubit(this._visits, {required this.conditionName});
 
   Future<ReturnResult> submit() async {
     if (state.busy) return ReturnResult(state: false, message: '');
@@ -27,7 +27,7 @@ class VisitFormCubit extends AttachmentFormCubit {
       doctor: doctor,
       date: state.date,
       specialty: specialtyController.text,
-      condition: conditionController.text,
+      condition: conditionName,
       notes: notesController.text,
       file: state.attachment, // optionnel pour une visite
     );
@@ -39,7 +39,6 @@ class VisitFormCubit extends AttachmentFormCubit {
   Future<void> close() {
     doctorController.dispose();
     specialtyController.dispose();
-    conditionController.dispose();
     notesController.dispose();
     return super.close();
   }
