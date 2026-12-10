@@ -20,8 +20,8 @@ Widget statusCircle(String label, String status, {VoidCallback? onTap}) {
   return GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 36,
-      height: 36,
+      width: 30,
+      height: 30,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bgColor,
