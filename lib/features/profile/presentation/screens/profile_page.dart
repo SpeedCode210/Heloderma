@@ -261,7 +261,12 @@ class ProfilePage extends StatelessWidget {
                 arrow: arrow,
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SummaryScreen()),
+                    MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: 'summary',
+                      ),
+                      builder: (_) => const SummaryScreen(),
+                    ),
                   );
                 },
               ),

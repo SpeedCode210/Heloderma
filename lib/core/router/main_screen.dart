@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heloderma/core/services/app_analytics.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/features/summary/presentation/screens/home_page.dart';
 import 'package:heloderma/features/conditions/presentation/screens/folders_page.dart';
@@ -19,6 +20,13 @@ class MainScreen extends StatefulWidget {
 
 class _mainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
+  static const _features = [
+    'home',
+    'conditions',
+    'treatments',
+    'appointments',
+    'profile',
+  ];
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomePage(),
@@ -27,6 +35,12 @@ class _mainScreenState extends State<MainScreen> {
     CalendarPage(),
     ProfilePage(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    AppAnalytics.screenView(_features[_selectedIndex]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,9 +96,10 @@ class _mainScreenState extends State<MainScreen> {
         selectedItemColor: HelodermaColors.darkPink,
         unselectedItemColor: HelodermaColors.darkBlue,
         showUnselectedLabels: true,
-        onTap: (index) => setState(() {
-          _selectedIndex = index;
-        }),
+        onTap: (index) {
+          AppAnalytics.screenView(_features[index]);
+          setState(() => _selectedIndex = index);
+        },
         type: BottomNavigationBarType.fixed,
       ),
     );

@@ -78,7 +78,12 @@ class _FoldersPageState extends State<FoldersPage> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => FolderScreen()),
+              MaterialPageRoute(
+                settings: const RouteSettings(
+                  name: 'condition_folder',
+                ),
+                builder: (_) => FolderScreen(),
+              ),
             );
           },
           child: Container(
@@ -283,9 +288,18 @@ class _FoldersPageState extends State<FoldersPage> {
             SizedBox(height: 24),
             for (var folder in _folders) _folderWidget(folder, context),
 
-            _newFolderButton(onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => NewFolderScreen()));
-            }),
+            _newFolderButton(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    settings: const RouteSettings(
+                      name: 'new_folder',
+                    ),
+                    builder: (_) => NewFolderScreen(),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),

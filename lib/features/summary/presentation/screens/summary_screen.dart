@@ -33,6 +33,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   void _generate() {
     Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'share_summary'),
         builder: (_) => const ShareSummaryScreen(),
       ),
     );

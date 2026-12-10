@@ -18,6 +18,9 @@ class TreatmentDetailScreen extends StatelessWidget {
   Future<void> _edit(BuildContext context, Treatment treatment) async {
     final deleted = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
+        settings: const RouteSettings(
+          name: 'treatment_form',
+        ),
         builder: (_) => AddTreatmentScreen(treatment: treatment),
       ),
     );

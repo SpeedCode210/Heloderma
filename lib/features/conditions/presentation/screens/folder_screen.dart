@@ -379,14 +379,35 @@ class _FolderScreenState extends State<FolderScreen> {
             ElevatedButton(
               style: Styles.blueButtonStyle,
               onPressed: () {
-                if(_selectedTab == 0){
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddVisitScreen()));
+                if (_selectedTab == 0) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: 'visit_form',
+                      ),
+                      builder: (_) => AddVisitScreen(),
+                    ),
+                  );
                 }
-                if(_selectedTab == 1){
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddDocumentScreen()));
+                if (_selectedTab == 1) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: 'document_form',
+                      ),
+                      builder: (_) => AddDocumentScreen(),
+                    ),
+                  );
                 }
-                if(_selectedTab == 2){
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddTreatmentScreen()));
+                if (_selectedTab == 2) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: 'treatment_form',
+                      ),
+                      builder: (_) => AddTreatmentScreen(),
+                    ),
+                  );
                 }
               },
               child: Row(

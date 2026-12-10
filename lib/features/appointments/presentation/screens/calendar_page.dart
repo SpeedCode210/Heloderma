@@ -75,7 +75,12 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Future<void> _addAppointment() async {
     final created = await Navigator.of(context).push<Appointment>(
-      MaterialPageRoute(builder: (_) => const AddAppointmentScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(
+          name: 'appointment_form',
+        ),
+        builder: (_) => const AddAppointmentScreen(),
+      ),
     );
     if (created != null) {
       setState(() => _appointments.add(created));
@@ -85,7 +90,12 @@ class _CalendarPageState extends State<CalendarPage> {
   Future<void> _editAppointment(Appointment a) async {
     // The appointment is updated in place by the edit screen.
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => AddAppointmentScreen(appointment: a)),
+      MaterialPageRoute(
+        settings: const RouteSettings(
+          name: 'appointment_form',
+        ),
+        builder: (_) => AddAppointmentScreen(appointment: a),
+      ),
     );
     if (mounted) setState(() {});
   }

@@ -14,14 +14,22 @@ class TreatmentsPage extends StatelessWidget {
   const TreatmentsPage({super.key});
 
   Future<void> _addTreatment(BuildContext context) {
-    return Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute(builder: (_) => const AddTreatmentScreen()));
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        settings: const RouteSettings(
+          name: 'treatment_form',
+        ),
+        builder: (_) => const AddTreatmentScreen(),
+      ),
+    );
   }
 
   Future<void> _openDetail(BuildContext context, Treatment treatment) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
+        settings: const RouteSettings(
+          name: 'treatment_detail',
+        ),
         builder: (_) => TreatmentDetailScreen(treatment: treatment),
       ),
     );

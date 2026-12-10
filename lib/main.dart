@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:heloderma/core/router/main_screen.dart';
+import 'package:heloderma/core/services/app_analytics.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -29,6 +30,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  AppAnalytics.initialize();
   runApp(const MyApp());
 }
 
@@ -46,6 +48,7 @@ class MyApp extends StatelessWidget {
         builder: (context, locale) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            navigatorObservers: AppAnalytics.navigatorObservers,
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)!.appTitle,
             theme: ThemeData(
