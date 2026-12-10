@@ -31,6 +31,69 @@ class ConditionDB extends DBBaseTable {
     ''');
   }
 
+  Future<List<String>> deleteFolderAndRecords(int conditionId) async {
+    final db = await getDatabase();
+    return db.transaction((transaction) async {
+      final condition = await transaction.query(
+        tableName,
+        columns: ['id'],
+        where: 'id = ?',
+        whereArgs: [conditionId],
+        limit: 1,
+      );
+      if (condition.isEmpty) {
+        throw StateError('The folder no longer exists.');
+      }
+
+      const relatedDocuments =
+          'condition_id = ? OR visit_id IN '
+          '(SELECT id FROM visits WHERE condition_id = ?)';
+      final documentRows = await transaction.query(
+        'documents',
+        columns: ['file_path'],
+        where: relatedDocuments,
+        whereArgs: [conditionId, conditionId],
+      );
+      final filePaths = documentRows
+          .map((row) => row['file_path'] as String?)
+          .whereType<String>()
+          .where((path) => path.isNotEmpty)
+          .toList();
+
+      await transaction.delete(
+        'documents',
+        where: relatedDocuments,
+        whereArgs: [conditionId, conditionId],
+      );
+      await transaction.delete(
+        'visits',
+        where: 'condition_id = ?',
+        whereArgs: [conditionId],
+      );
+      await transaction.delete(
+        'appointments',
+        where: 'condition_id = ?',
+        whereArgs: [conditionId],
+      );
+      await transaction.delete(
+        'treatment_doses',
+        where: 'treatment_id IN (SELECT id FROM treatments WHERE condition_id = ?)',
+        whereArgs: [conditionId],
+      );
+      await transaction.delete(
+        'treatments',
+        where: 'condition_id = ?',
+        whereArgs: [conditionId],
+      );
+      await transaction.delete(
+        tableName,
+        where: 'id = ?',
+        whereArgs: [conditionId],
+      );
+      return filePaths;
+    });
+  }
+
   Future<int?> findOrCreateId(String title) async {
     final name = title.trim();
     if (name.isEmpty) return null;

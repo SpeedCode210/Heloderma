@@ -23,6 +23,16 @@ class AppointmentDB extends DBBaseTable {
     'CREATE INDEX IF NOT EXISTS idx_appointments_scheduled ON appointments(scheduled_at)',
   ];
 
+  Future<List<Map<String, dynamic>>> getWithCondition() async {
+    final db = await getDatabase();
+    return db.rawQuery('''
+      SELECT a.*, c.title AS condition_title
+      FROM appointments a
+      LEFT JOIN conditions c ON c.id = a.condition_id
+      ORDER BY a.scheduled_at ASC
+    ''');
+  }
+
   Future<List<Map<String, dynamic>>> getUpcoming(String fromIso) {
     return getRecords(
       where: 'scheduled_at >= ?',

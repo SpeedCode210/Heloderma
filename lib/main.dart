@@ -13,6 +13,7 @@ import 'features/documents/logic/document_cubit.dart';
 import 'features/visits/logic/visit_cubit.dart';
 import 'features/settings/logic/local_cubit.dart';
 import 'features/treatments/logic/treatment_cubit.dart';
+import 'features/appointments/logic/appointment_cubit.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 
@@ -45,6 +46,7 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => LocaleCubit()),
         BlocProvider(create: (_) => TreatmentCubit()),
+        BlocProvider(create: (_) => AppointmentCubit()),
         BlocProvider(create: (_) => DocumentCubit()),
         BlocProvider(
           create: (context) => VisitCubit(context.read<DocumentCubit>()),

@@ -5,6 +5,9 @@ import 'package:heloderma/core/widgets/my_textfield.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
 import 'package:heloderma/features/appointments/data/models/appointment.dart';
+import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
+import 'package:heloderma/features/conditions/data/conditions_db.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddAppointmentScreen extends StatefulWidget {
   final Appointment? appointment;
@@ -17,9 +20,10 @@ class AddAppointmentScreen extends StatefulWidget {
 class _AddAppointmentState extends State<AddAppointmentScreen> {
   late final TextEditingController _doctorController;
   late final TextEditingController _placeController;
-  late final TextEditingController _conditionController;
+  late final Future<List<Map<String, dynamic>>> _conditionsFuture;
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
+  int? _conditionId;
 
   late bool _remind24Hours;
   late bool _remind1Hour;
@@ -30,44 +34,105 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   void initState() {
     super.initState();
     final a = widget.appointment;
-    _doctorController = TextEditingController(text: a?.doctor ?? 'Dr Benali');
-    _placeController = TextEditingController(
-      text: a?.place ?? 'El Azhar Clinic, Algiers',
+    final now = DateTime.now();
+    _doctorController = TextEditingController(text: a?.doctor ?? '');
+    _placeController = TextEditingController(text: a?.place ?? '');
+    _conditionId = a?.conditionId;
+    _conditionsFuture = ConditionDB.instance.getRecords(
+      orderBy: 'title COLLATE NOCASE ASC',
     );
-    _conditionController = TextEditingController(
-      text: a?.condition ?? 'Hypertension',
-    );
-    _selectedDate = a?.date ?? DateTime(2026, 11, 12);
-    _selectedTime = a?.time ?? const TimeOfDay(hour: 10, minute: 30);
+    _selectedDate = DateUtils.dateOnly(a?.date ?? now);
+    _selectedTime = a?.time ?? TimeOfDay.fromDateTime(now);
     _remind24Hours = a?.remind24Hours ?? true;
     _remind1Hour = a?.remind1Hour ?? true;
   }
 
-  void _save() {
-    final a = widget.appointment;
-    if (a == null) {
-      Navigator.pop(
-        context,
-        Appointment(
-          date: _selectedDate,
-          time: _selectedTime,
-          doctor: _doctorController.text.trim(),
-          place: _placeController.text.trim(),
-          condition: _conditionController.text.trim(),
-          remind24Hours: _remind24Hours,
-          remind1Hour: _remind1Hour,
-        ),
+  Future<void> _save() async {
+    final doctor = _doctorController.text.trim();
+    if (doctor.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter the doctor name.')),
       );
-    } else {
-      a.date = _selectedDate;
-      a.time = _selectedTime;
-      a.doctor = _doctorController.text.trim();
-      a.place = _placeController.text.trim();
-      a.condition = _conditionController.text.trim();
-      a.remind24Hours = _remind24Hours;
-      a.remind1Hour = _remind1Hour;
-      Navigator.pop(context, a);
+      return;
     }
+
+    final existing = widget.appointment;
+    final appointment = Appointment(
+      id: existing?.id,
+      conditionId: _conditionId,
+      date: _selectedDate,
+      time: _selectedTime,
+      doctor: doctor,
+      place: _placeController.text.trim(),
+      condition: '',
+      remind24Hours: _remind24Hours,
+      remind1Hour: _remind1Hour,
+    );
+    final cubit = context.read<AppointmentCubit>();
+    final result = existing == null
+        ? await cubit.addAppointment(appointment)
+        : await cubit.updateAppointment(appointment);
+
+    if (!mounted) return;
+    if (result.state) {
+      Navigator.pop(context, true);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.message)));
+    }
+  }
+
+  Widget _conditionField() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _conditionsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Text('Unable to load conditions: ${snapshot.error}');
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final conditions = snapshot.data!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8, bottom: 4),
+              child: Text(
+                'Condition (optional)',
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              ),
+            ),
+            DropdownButtonFormField<int>(
+              initialValue: _conditionId,
+              decoration: InputDecoration(
+                hintText: conditions.isEmpty
+                    ? 'No condition folders'
+                    : 'Select a condition',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+              ),
+              items: [
+                for (final condition in conditions)
+                  DropdownMenuItem(
+                    value: condition['id'] as int,
+                    child: Text(condition['title'] as String),
+                  ),
+              ],
+              onChanged: conditions.isEmpty
+                  ? null
+                  : (value) => setState(() => _conditionId = value),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   String _formatDate(DateTime date) {
@@ -219,7 +284,6 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   void dispose() {
     _doctorController.dispose();
     _placeController.dispose();
-    _conditionController.dispose();
     super.dispose();
   }
 
@@ -275,10 +339,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          helodermaTextField(
-                            title: 'Condition',
-                            controller: _conditionController,
-                          ),
+                          _conditionField(),
                           const SizedBox(height: 8),
 
                           _reminderRow(

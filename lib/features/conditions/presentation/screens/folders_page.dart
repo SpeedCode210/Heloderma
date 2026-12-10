@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/core/services/file_storage_service.dart';
 import 'package:heloderma/features/conditions/presentation/screens/new_folder.dart';
 import 'package:intl/intl.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:heloderma/features/conditions/presentation/screens/folder_screen.dart';
+import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
+import 'package:heloderma/features/documents/logic/document_cubit.dart';
+import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
+import 'package:heloderma/features/visits/logic/visit_cubit.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
 
@@ -55,6 +61,78 @@ class _FoldersPageState extends State<FoldersPage> {
       setState(() {
         _foldersFuture = ConditionDB.instance.getWithCounts();
       });
+    }
+  }
+
+  Future<void> _deleteFolder(Map<String, dynamic> folder) async {
+    final conditionId = folder['id'] as int;
+    final name = folder['title'] as String;
+    final appointmentCubit = context.read<AppointmentCubit>();
+    final documentCubit = context.read<DocumentCubit>();
+    final treatmentCubit = context.read<TreatmentCubit>();
+    final visitCubit = context.read<VisitCubit>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete folder?'),
+        content: Text(
+          'Delete $name and all its visits, documents, treatments, and '
+          'appointments? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Delete',
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final filePaths = await ConditionDB.instance.deleteFolderAndRecords(
+        conditionId,
+      );
+      final failedFiles = <Object>[];
+      for (final path in filePaths) {
+        try {
+          await FileStorageService.instance.delete(path);
+        } catch (error) {
+          failedFiles.add(error);
+        }
+      }
+
+      await Future.wait([
+        appointmentCubit.load(showLoading: false),
+        documentCubit.load(showLoading: false),
+        treatmentCubit.load(showLoading: false),
+        visitCubit.load(showLoading: false),
+      ]);
+      if (!mounted) return;
+
+      setState(() {
+        _foldersFuture = ConditionDB.instance.getWithCounts();
+      });
+      final message = failedFiles.isEmpty
+          ? 'Folder and associated records deleted.'
+          : 'Folder deleted, but a document file could not be removed: '
+                '${failedFiles.first}';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to delete folder: $error')),
+      );
     }
   }
 
@@ -119,15 +197,25 @@ class _FoldersPageState extends State<FoldersPage> {
                         ),
                       ),
                       SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: Styles.H2),
-                          Text(
-                            'Followed since ${DateFormat("yyyy").format(followedSince)}',
-                            style: TextStyle(color: Colors.grey[600]!),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: Styles.H2),
+                            Text(
+                              'Followed since ${DateFormat("yyyy").format(followedSince)}',
+                              style: TextStyle(color: Colors.grey[600]!),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete folder',
+                        onPressed: () => _deleteFolder(info),
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ],
                   ),
