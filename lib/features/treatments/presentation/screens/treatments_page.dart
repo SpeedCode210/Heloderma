@@ -7,29 +7,15 @@ import '../../../../core/theme/styles.dart' as Styles;
 import '../../data/models/treatment.dart';
 import '../../logic/treatment_cubit.dart';
 import '../widgets/status_circle.dart';
-import 'add_treatment.dart';
 import 'treatment_detail.dart';
 
 class TreatmentsPage extends StatelessWidget {
   const TreatmentsPage({super.key});
 
-  Future<void> _addTreatment(BuildContext context) {
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        settings: const RouteSettings(
-          name: 'treatment_form',
-        ),
-        builder: (_) => const AddTreatmentScreen(),
-      ),
-    );
-  }
-
   Future<void> _openDetail(BuildContext context, Treatment treatment) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
-        settings: const RouteSettings(
-          name: 'treatment_detail',
-        ),
+        settings: const RouteSettings(name: 'treatment_detail'),
         builder: (_) => TreatmentDetailScreen(treatment: treatment),
       ),
     );
@@ -186,12 +172,6 @@ class TreatmentsPage extends StatelessWidget {
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () => _addTreatment(context),
-          style: Styles.blueButtonStyle,
-          child: const Text('+ Add Treatment'),
         ),
       ],
     );

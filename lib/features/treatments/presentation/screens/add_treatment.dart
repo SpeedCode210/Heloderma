@@ -6,14 +6,19 @@ import '../../../../core/constants/icons.dart';
 import '../../../../core/services/medication_service.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
 import '../../../../core/theme/styles.dart' as Styles;
-import '../../../../core/widgets/my_textfield.dart';
 import '../../data/models/treatment.dart';
 import '../../logic/medication_search_cubit.dart';
 import '../../logic/treatment_cubit.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
   final Treatment? treatment;
-  const AddTreatmentScreen({super.key, this.treatment});
+  final String conditionName;
+
+  const AddTreatmentScreen({
+    super.key,
+    required this.conditionName,
+    this.treatment,
+  });
 
   @override
   State<AddTreatmentScreen> createState() => _AddTreatmentState();
@@ -23,7 +28,6 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   late final MedicationSearchCubit _medicationSearchCubit;
   late final TextEditingController _medicationController;
   late final TextEditingController _doseController;
-  late final TextEditingController _conditionController;
   late final FocusNode _medicationFocusNode;
 
   int? _periodDays;
@@ -43,7 +47,6 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     _medicationController = TextEditingController(text: t?.medication ?? '');
     _medicationFocusNode = FocusNode();
     _doseController = TextEditingController(text: t?.dose ?? '');
-    _conditionController = TextEditingController(text: t?.condition ?? '');
     _periodDays = t?.periodDays;
     _startDate = t?.startDate;
     _endDate = t?.endDate;
@@ -131,7 +134,14 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       return;
     }
 
-    final condition = _conditionController.text.trim();
+    final condition = widget.conditionName.trim();
+    if (condition.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This folder has no condition.')),
+      );
+      return;
+    }
+
     final t =
         widget.treatment ??
         Treatment(
@@ -487,7 +497,6 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     _medicationController.dispose();
     _medicationFocusNode.dispose();
     _doseController.dispose();
-    _conditionController.dispose();
     super.dispose();
   }
 
@@ -563,12 +572,6 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
-                            helodermaTextField(
-                              title: 'Condition',
-                              hintText: 'e.g. Type 2 diabetes',
-                              controller: _conditionController,
-                            ),
-                            const SizedBox(height: 16),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [

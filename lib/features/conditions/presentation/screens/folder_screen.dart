@@ -297,7 +297,9 @@ class _FolderScreenState extends State<FolderScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       settings: const RouteSettings(name: 'treatment_form'),
-                      builder: (_) => AddTreatmentScreen(),
+                      builder: (_) => AddTreatmentScreen(
+                        conditionName: widget.conditionName,
+                      ),
                     ),
                   );
                 }
