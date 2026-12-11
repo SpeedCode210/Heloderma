@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/features/appointments/data/models/appointment.dart';
 import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
-import 'package:heloderma/features/summary/logic/home_appointments_cubit.dart';
 import 'package:heloderma/features/treatments/data/models/treatment.dart';
 import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
 import 'package:intl/intl.dart';
