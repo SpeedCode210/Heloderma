@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/services/file_storage_service.dart';
 import 'package:heloderma/features/conditions/presentation/screens/new_folder.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
@@ -64,7 +65,7 @@ class _FoldersPageState extends State<FoldersPage> {
     }
   }
 
-  Future<void> _deleteFolder(Map<String, dynamic> folder) async {
+  Future<void> _deleteFolder(Map<String, dynamic> folder, AppLocalizations l10n) async {
     final conditionId = folder['id'] as int;
     final name = folder['title'] as String;
     final appointmentCubit = context.read<AppointmentCubit>();
@@ -74,20 +75,19 @@ class _FoldersPageState extends State<FoldersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete folder?'),
+        title: Text(l10n.deleteFolderQst),
         content: Text(
-          'Delete $name and all its visits, documents, treatments, and '
-          'appointments? This cannot be undone.',
+          l10n.deleteFolderConfirm(name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Delete',
+              l10n.delete,
               style: TextStyle(
                 color: Theme.of(dialogContext).colorScheme.error,
               ),
@@ -123,20 +123,19 @@ class _FoldersPageState extends State<FoldersPage> {
         _foldersFuture = ConditionDB.instance.getWithCounts();
       });
       final message = failedFiles.isEmpty
-          ? 'Folder and associated records deleted.'
-          : 'Folder deleted, but a document file could not be removed: '
-                '${failedFiles.first}';
+          ? l10n.folderAndRecsDel
+          : l10n.folderDelBut(failedFiles.first);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to delete folder: $error')),
+        SnackBar(content: Text(l10n.unableDel(error.toString()))),
       );
     }
   }
 
-  Widget _folderWidget(Map<String, dynamic> info, BuildContext context) {
+  Widget _folderWidget(Map<String, dynamic> info, BuildContext context, AppLocalizations l10n) {
     final name = info['title'] as String;
     final iconName = info['icon'] as String?;
     final followedSince =
@@ -203,15 +202,15 @@ class _FoldersPageState extends State<FoldersPage> {
                           children: [
                             Text(name, style: Styles.H2),
                             Text(
-                              'Followed since ${DateFormat("yyyy").format(followedSince)}',
+                              l10n.followedSince(DateFormat("yyyy").format(followedSince)),
                               style: TextStyle(color: Colors.grey[600]!),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Delete folder',
-                        onPressed: () => _deleteFolder(info),
+                        tooltip: l10n.deleteFolder,
+                        onPressed: () => _deleteFolder(info, l10n),
                         icon: Icon(
                           Icons.delete_outline,
                           color: Theme.of(context).colorScheme.error,
@@ -244,7 +243,7 @@ class _FoldersPageState extends State<FoldersPage> {
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
-                              Text('visits'),
+                              Text(l10n.visits),
                             ],
                           ),
                           Column(
@@ -255,7 +254,7 @@ class _FoldersPageState extends State<FoldersPage> {
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
-                              Text('documents'),
+                              Text(l10n.documents),
                             ],
                           ),
                           Column(
@@ -266,7 +265,7 @@ class _FoldersPageState extends State<FoldersPage> {
                                 style: Styles.H2,
                                 textAlign: TextAlign.start,
                               ),
-                              Text('treatments'),
+                              Text(l10n.treatments),
                             ],
                           ),
                         ],
@@ -284,7 +283,7 @@ class _FoldersPageState extends State<FoldersPage> {
     );
   }
 
-  Widget _newFolderButton({required VoidCallback onTap}) {
+  Widget _newFolderButton({required VoidCallback onTap, required AppLocalizations l10n}) {
     const double radius = 12;
     const double tabWidth = 128;
     const double tabHeight = 16;
@@ -350,7 +349,7 @@ class _FoldersPageState extends State<FoldersPage> {
                   svgIcon('assets/ui/plus-gray.svg', size: 12),
                   const SizedBox(width: 8),
                   Text(
-                    'New folder',
+                    l10n.newFolder,
                     style: TextStyle(
                       color: Colors.grey[600],
                       fontSize: 16,
@@ -368,6 +367,8 @@ class _FoldersPageState extends State<FoldersPage> {
 
   @override
   Widget build(BuildContext context) {
+        final l10n = AppLocalizations.of(context)!;
+
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _foldersFuture,
       builder: (context, snapshot) {
@@ -379,7 +380,7 @@ class _FoldersPageState extends State<FoldersPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Unable to load folders: ${snapshot.error}'),
+                Text(l10n.unableToLoadFolders(snapshot.error.toString())),
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () {
@@ -387,7 +388,7 @@ class _FoldersPageState extends State<FoldersPage> {
                       _foldersFuture = ConditionDB.instance.getWithCounts();
                     });
                   },
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -401,20 +402,20 @@ class _FoldersPageState extends State<FoldersPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Folders', style: Styles.H1, textAlign: TextAlign.start),
-                const Text('One folder per condition'),
+                Text(l10n.folders, style: Styles.H1, textAlign: TextAlign.start),
+                Text(l10n.oneFolderPerCondition),
                 const SizedBox(height: 24),
                 if (folders.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 24),
                     child: Text(
-                      'No folders yet',
+                      l10n.noFoldersYet,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey[600]),
                     ),
                   ),
-                for (final folder in folders) _folderWidget(folder, context),
-                _newFolderButton(onTap: _openNewFolder),
+                for (final folder in folders) _folderWidget(folder, context, l10n),
+                _newFolderButton(onTap: _openNewFolder, l10n: l10n),
               ],
             ),
           ),

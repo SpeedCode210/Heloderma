@@ -15,11 +15,11 @@ class DiseaseSearchCubit extends Cubit<DiseaseSearchState> {
   final DiseaseService _service;
   int _requestId = 0;
 
-  Future<List<String>> search(String query) async {
+  Future<List<String>> search(String query, {String language = 'any'}) async {
     final requestId = ++_requestId;
     emit(const DiseaseSearchState(isLoading: true));
     try {
-      final suggestions = await _service.search(query);
+      final suggestions = await _service.search(query, language: language);
       if (isClosed || requestId != _requestId) return const [];
       emit(const DiseaseSearchState());
       return suggestions;

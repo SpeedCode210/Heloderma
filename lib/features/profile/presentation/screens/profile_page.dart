@@ -360,6 +360,8 @@ class ProfilePage extends StatelessWidget {
                   subtitle: l10n.summarySubtitle,
                   arrow: arrow,
                   onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Not yet available, sorry!"), duration: Duration(seconds: 1),));
+                    return;
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         settings: const RouteSettings(name: 'summary'),

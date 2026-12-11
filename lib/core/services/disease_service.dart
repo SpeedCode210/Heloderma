@@ -17,14 +17,14 @@ class DiseaseService {
   final bool _ownsClient;
   final Uri _baseUrl;
 
-  Future<List<String>> search(String query, {int limit = 5}) async {
+  Future<List<String>> search(String query, {int limit = 5, String language='any'}) async {
     final prefix = query.trim();
     if (prefix.isEmpty) return const [];
 
     final uri = _baseUrl
         .resolve('/disease-suggestions/get')
         .replace(
-          queryParameters: {'prefix': prefix, 'k': '$limit', 'language': 'any'},
+          queryParameters: {'prefix': prefix, 'k': '$limit', 'language': language},
         );
     final response = await _client.get(uri).timeout(const Duration(seconds: 8));
 

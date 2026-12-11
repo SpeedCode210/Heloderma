@@ -6,6 +6,7 @@ import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../data/conditions_db.dart';
 import '../../logic/disease_search_cubit.dart';
@@ -46,7 +47,7 @@ class _NewFolderState extends State<NewFolderScreen> {
     _conditionFocusNode = FocusNode();
   }
 
-  Future<Iterable<String>> _diseaseOptions(TextEditingValue value) async {
+  Future<Iterable<String>> _diseaseOptions(TextEditingValue value, String language) async {
     final query = value.text.trim();
     if (query.isEmpty) {
       _diseaseSearchCubit.clear();
@@ -58,10 +59,10 @@ class _NewFolderState extends State<NewFolderScreen> {
     if (!mounted || query != _conditionNameController.text.trim()) {
       return const [];
     }
-    return _diseaseSearchCubit.search(query);
+    return _diseaseSearchCubit.search(query, language: language);
   }
 
-  Widget _conditionAutocompleteField() {
+  Widget _conditionAutocompleteField(AppLocalizations l10n) {
     return BlocBuilder<DiseaseSearchCubit, DiseaseSearchState>(
       builder: (context, state) {
         return Column(
@@ -70,14 +71,14 @@ class _NewFolderState extends State<NewFolderScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 8),
               child: Text(
-                'Condition name',
+                l10n.conditionName,
                 style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ),
             RawAutocomplete<String>(
               textEditingController: _conditionNameController,
               focusNode: _conditionFocusNode,
-              optionsBuilder: _diseaseOptions,
+              optionsBuilder: (q) => _diseaseOptions(q, Localizations.localeOf(context).languageCode),
               fieldViewBuilder:
                   (context, controller, focusNode, onFieldSubmitted) {
                     return TextFormField(
@@ -85,7 +86,7 @@ class _NewFolderState extends State<NewFolderScreen> {
                       focusNode: focusNode,
                       onFieldSubmitted: (_) => onFieldSubmitted(),
                       decoration: InputDecoration(
-                        hintText: 'e.g. Asthma',
+                        hintText: l10n.egAsthma,
                         suffixIcon: state.isLoading
                             ? const Padding(
                                 padding: EdgeInsets.all(12),
@@ -141,7 +142,7 @@ class _NewFolderState extends State<NewFolderScreen> {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 6),
                 child: Text(
-                  'Suggestions unavailable: ${state.error}',
+                  l10n.unavSugg(state.error.toString()),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontSize: 12,
@@ -154,17 +155,17 @@ class _NewFolderState extends State<NewFolderScreen> {
     );
   }
 
-  Future<void> _saveFolder() async {
+  Future<void> _saveFolder(AppLocalizations l10n) async {
     final name = _conditionNameController.text.trim();
     final yearText = _followedSinceController.text.trim();
     final year = int.tryParse(yearText);
 
     if (name.isEmpty) {
-      _showMessage('Please enter a condition name.');
+      _showMessage(l10n.plzEnterCond);
       return;
     }
     if (year == null || year < 1900 || year > DateTime.now().year) {
-      _showMessage('Enter a valid followed-since year.');
+      _showMessage(l10n.enterValidFollowedSinceYear);
       return;
     }
 
@@ -175,7 +176,7 @@ class _NewFolderState extends State<NewFolderScreen> {
         whereArgs: [name.toLowerCase()],
       );
       if (existing.isNotEmpty) {
-        _showMessage('A folder for this condition already exists.');
+        _showMessage(l10n.folderForConditionExists);
         return;
       }
 
@@ -188,7 +189,7 @@ class _NewFolderState extends State<NewFolderScreen> {
 
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
-      _showMessage('Unable to save folder: $error');
+      _showMessage(l10n.unableSaveFldr(error.toString()));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -211,6 +212,7 @@ class _NewFolderState extends State<NewFolderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider.value(
       value: _diseaseSearchCubit,
       child: Scaffold(
@@ -231,7 +233,7 @@ class _NewFolderState extends State<NewFolderScreen> {
                       },
                     ),
                     const SizedBox(width: 16),
-                    Text('New Folder', style: Styles.H1),
+                    Text(l10n.newFolder, style: Styles.H1),
                   ],
                 ),
                 Expanded(
@@ -242,11 +244,11 @@ class _NewFolderState extends State<NewFolderScreen> {
                           spacing: 16,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _conditionAutocompleteField(),
+                            _conditionAutocompleteField(l10n),
                             Padding(
                               padding: const EdgeInsets.only(left: 8),
                               child: Text(
-                                'Icon',
+                                l10n.icon,
                                 textAlign: TextAlign.start,
                                 style: TextStyle(
                                   fontSize: 13,
@@ -281,7 +283,7 @@ class _NewFolderState extends State<NewFolderScreen> {
                             Padding(
                               padding: const EdgeInsets.only(left: 8),
                               child: Text(
-                                'Followed since',
+                                l10n.followedSince(''),
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: Colors.grey.shade600,
@@ -296,7 +298,7 @@ class _NewFolderState extends State<NewFolderScreen> {
                                 LengthLimitingTextInputFormatter(4),
                               ],
                               decoration: InputDecoration(
-                                hintText: 'e.g. ${DateTime.now().year}',
+                                hintText: l10n.eg(DateTime.now().year),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
@@ -315,10 +317,10 @@ class _NewFolderState extends State<NewFolderScreen> {
                   ),
                 ),
                 ElevatedButton(
-                  onPressed: _saving ? null : _saveFolder,
+                  onPressed: _saving ? null : () => _saveFolder(l10n),
                   style: Styles.blueButtonStyle,
                   child: Text(
-                    _saving ? 'Saving...' : 'Save Folder',
+                    _saving ? l10n.savingThreePoints : l10n.saveFolder,
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),

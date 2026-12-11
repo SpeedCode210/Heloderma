@@ -5,6 +5,7 @@ import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
 import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/features/treatments/data/models/treatment.dart';
 import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
@@ -142,6 +143,7 @@ class _homePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.all(24),
@@ -158,11 +160,14 @@ class _homePageState extends State<HomePage> {
                         builder: (context, state) {
                           if (state['status'] == 'ready') {
                             return Text(
-                              'Hello ${state["name"]}',
+                              l10n.hello(state['name']),
                               style: Styles.H1,
                             );
                           }
-                          return Text('Hello Heloderma!', style: Styles.H1);
+                          return Text(
+                            l10n.hello("Heloderma"),
+                            style: Styles.H1,
+                          );
                         },
                       ),
                       Text(DateFormat('EEEE, MMMM dd').format(now)),
@@ -232,7 +237,7 @@ class _homePageState extends State<HomePage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Next Dose : ${doses[firstUntaken]['time']}',
+                                l10n.nextDose(doses[firstUntaken]['time']),
                                 textAlign: TextAlign.start,
                                 style: TextStyle(color: Colors.grey[600]!),
                               ),
@@ -277,7 +282,7 @@ class _homePageState extends State<HomePage> {
                                 children: [
                                   Expanded(
                                     child: FilledButton(
-                                      child: Text('Mark as missed'),
+                                      child: Text(l10n.markAsMissed),
                                       onPressed: () {
                                         context
                                             .read<TreatmentCubit>()
@@ -292,7 +297,7 @@ class _homePageState extends State<HomePage> {
                                   ),
                                   Expanded(
                                     child: FilledButton(
-                                      child: Text('Mark as taken'),
+                                      child: Text(l10n.markAsTaken),
                                       onPressed: () {
                                         context
                                             .read<TreatmentCubit>()
@@ -314,7 +319,7 @@ class _homePageState extends State<HomePage> {
 
                     SizedBox(height: 24),
                     Text(
-                      'Today - ${nbTaken} of ${total}',
+                      l10n.todayProgress(nbTaken, total),
                       style: Styles.H2,
                       textAlign: TextAlign.start,
                     ),
@@ -331,7 +336,7 @@ class _homePageState extends State<HomePage> {
               },
             ),
             SizedBox(height: 12),
-            Text('Appointments', style: Styles.H2, textAlign: TextAlign.start),
+            Text(l10n.appointments, style: Styles.H2, textAlign: TextAlign.start),
             BlocBuilder<AppointmentCubit, Map<String, dynamic>>(
               builder: (context, state) {
                 if (state['state'] == 'loading') {
@@ -350,7 +355,7 @@ class _homePageState extends State<HomePage> {
 
                 return upcoming.isEmpty
                     ? Text(
-                        'No upcoming appointments',
+                        l10n.noUpcomingAppointment,
                         style: TextStyle(color: Colors.grey[600]),
                       )
                     : Column(

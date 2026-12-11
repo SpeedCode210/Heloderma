@@ -142,11 +142,17 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get navProfile;
 
+  /// No description provided for @noUpcomingAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get noUpcomingAppointment;
+
   /// No description provided for @nextDose.
   ///
   /// In en, this message translates to:
-  /// **'Next Dose'**
-  String get nextDose;
+  /// **'Next Dose : {time}'**
+  String nextDose(Object time);
 
   /// No description provided for @markAsTaken.
   ///
@@ -178,17 +184,143 @@ abstract class AppLocalizations {
   /// **'One folder per condition'**
   String get oneFolderPerCondition;
 
+  /// No description provided for @noFoldersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet'**
+  String get noFoldersYet;
+
   /// No description provided for @followedSince.
   ///
   /// In en, this message translates to:
   /// **'Followed since {year}'**
   String followedSince(String year);
 
+  /// No description provided for @unableToLoadFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load folders: {error}'**
+  String unableToLoadFolders(Object error);
+
   /// No description provided for @visitsCount.
   ///
   /// In en, this message translates to:
   /// **'visits'**
   String get visitsCount;
+
+  /// No description provided for @deleteFolderQst.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder?'**
+  String get deleteFolderQst;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get deleteFolder;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @visits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get visits;
+
+  /// No description provided for @treatments.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatments'**
+  String get treatments;
+
+  /// No description provided for @documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documents;
+
+  /// No description provided for @egAsthma.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Asthma'**
+  String get egAsthma;
+
+  /// No description provided for @eg.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {example}'**
+  String eg(Object example);
+
+  /// No description provided for @plzEnterCond.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a condition name.'**
+  String get plzEnterCond;
+
+  /// No description provided for @enterValidFollowedSinceYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid followed-since year.'**
+  String get enterValidFollowedSinceYear;
+
+  /// No description provided for @folderForConditionExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder for this condition already exists.'**
+  String get folderForConditionExists;
+
+  /// No description provided for @unableSaveFldr.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save folder: {error}'**
+  String unableSaveFldr(Object error);
+
+  /// No description provided for @savingThreePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingThreePoints;
+
+  /// No description provided for @unavSugg.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions unavailable : {error}'**
+  String unavSugg(Object error);
+
+  /// No description provided for @deleteFolderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} and all its visits, documents, treatments, and appointments? This cannot be undone.'**
+  String deleteFolderConfirm(Object name);
+
+  /// No description provided for @folderAndRecsDel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder and associated records deleted.'**
+  String get folderAndRecsDel;
+
+  /// No description provided for @folderDelBut.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted, but a document file could not be removed: {failedFiles}'**
+  String folderDelBut(Object failedFiles);
+
+  /// No description provided for @unableDel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete folder: {error}'**
+  String unableDel(Object error);
 
   /// No description provided for @documentsCount.
   ///
@@ -225,6 +357,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Icon'**
   String get icon;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 
   /// No description provided for @saveFolder.
   ///
@@ -603,6 +741,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'العربية'**
   String get arabic;
+
+  /// No description provided for @markAsMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as missed'**
+  String get markAsMissed;
 }
 
 class _AppLocalizationsDelegate

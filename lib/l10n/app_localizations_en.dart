@@ -33,7 +33,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProfile => 'Profile';
 
   @override
-  String get nextDose => 'Next Dose';
+  String get noUpcomingAppointment => 'No upcoming appointments';
+
+  @override
+  String nextDose(Object time) {
+    return 'Next Dose : $time';
+  }
 
   @override
   String get markAsTaken => 'Mark as taken';
@@ -53,12 +58,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get oneFolderPerCondition => 'One folder per condition';
 
   @override
+  String get noFoldersYet => 'No folders yet';
+
+  @override
   String followedSince(String year) {
     return 'Followed since $year';
   }
 
   @override
+  String unableToLoadFolders(Object error) {
+    return 'Unable to load folders: $error';
+  }
+
+  @override
   String get visitsCount => 'visits';
+
+  @override
+  String get deleteFolderQst => 'Delete folder?';
+
+  @override
+  String get deleteFolder => 'Delete folder';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get visits => 'Visits';
+
+  @override
+  String get treatments => 'Treatments';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get egAsthma => 'e.g. Asthma';
+
+  @override
+  String eg(Object example) {
+    return 'e.g. $example';
+  }
+
+  @override
+  String get plzEnterCond => 'Please enter a condition name.';
+
+  @override
+  String get enterValidFollowedSinceYear =>
+      'Enter a valid followed-since year.';
+
+  @override
+  String get folderForConditionExists =>
+      'A folder for this condition already exists.';
+
+  @override
+  String unableSaveFldr(Object error) {
+    return 'Unable to save folder: $error';
+  }
+
+  @override
+  String get savingThreePoints => 'Saving...';
+
+  @override
+  String unavSugg(Object error) {
+    return 'Suggestions unavailable : $error';
+  }
+
+  @override
+  String deleteFolderConfirm(Object name) {
+    return 'Delete $name and all its visits, documents, treatments, and appointments? This cannot be undone.';
+  }
+
+  @override
+  String get folderAndRecsDel => 'Folder and associated records deleted.';
+
+  @override
+  String folderDelBut(Object failedFiles) {
+    return 'Folder deleted, but a document file could not be removed: $failedFiles';
+  }
+
+  @override
+  String unableDel(Object error) {
+    return 'Unable to delete folder: $error';
+  }
 
   @override
   String get documentsCount => 'documents';
@@ -77,6 +161,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get icon => 'Icon';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String get saveFolder => 'Save folder';
@@ -268,4 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get arabic => 'العربية';
+
+  @override
+  String get markAsMissed => 'Mark as missed';
 }

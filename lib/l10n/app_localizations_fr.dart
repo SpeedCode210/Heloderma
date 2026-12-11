@@ -33,7 +33,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navProfile => 'Profil';
 
   @override
-  String get nextDose => 'Prochaine prise';
+  String get noUpcomingAppointment => 'Pas de rendez-vous à venir';
+
+  @override
+  String nextDose(Object time) {
+    return 'Prochaine prise : $time';
+  }
 
   @override
   String get markAsTaken => 'Marquer comme pris';
@@ -53,12 +58,91 @@ class AppLocalizationsFr extends AppLocalizations {
   String get oneFolderPerCondition => 'Un dossier par pathologie';
 
   @override
+  String get noFoldersYet => 'Pas encore de dossiers';
+
+  @override
   String followedSince(String year) {
     return 'Suivi depuis $year';
   }
 
   @override
+  String unableToLoadFolders(Object error) {
+    return 'Impossible de charger les dossiers: $error';
+  }
+
+  @override
   String get visitsCount => 'visites';
+
+  @override
+  String get deleteFolderQst => 'Supprimer le dossier?';
+
+  @override
+  String get deleteFolder => 'Supprimer le dossier';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get visits => 'Visites';
+
+  @override
+  String get treatments => 'Traitements';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get egAsthma => 'par ex. Asthme';
+
+  @override
+  String eg(Object example) {
+    return 'par ex. $example';
+  }
+
+  @override
+  String get plzEnterCond => 'Merci d\'entrer le nom de la pathologie.';
+
+  @override
+  String get enterValidFollowedSinceYear => 'Merci d\'entrer une année valide.';
+
+  @override
+  String get folderForConditionExists =>
+      'Un dossier pour cette pathologie existe déjà.';
+
+  @override
+  String unableSaveFldr(Object error) {
+    return 'Impossible d\'enregistrer le dossier: $error';
+  }
+
+  @override
+  String get savingThreePoints => 'Enregistrement...';
+
+  @override
+  String unavSugg(Object error) {
+    return 'Suggestions non disponibles : $error';
+  }
+
+  @override
+  String deleteFolderConfirm(Object name) {
+    return 'Supprimer $name et toutes ses visites, documents, traitements, et rendez-vous? Cette action ne peut être annulée.';
+  }
+
+  @override
+  String get folderAndRecsDel =>
+      'Le dossier et les informations associées ont été supprimés.';
+
+  @override
+  String folderDelBut(Object failedFiles) {
+    return 'Dossier supprimé, mais un document n\'a pas pu l\'être: $failedFiles';
+  }
+
+  @override
+  String unableDel(Object error) {
+    return 'Impossible de supprimer le dossier: $error';
+  }
 
   @override
   String get documentsCount => 'documents';
@@ -77,6 +161,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get icon => 'Icône';
+
+  @override
+  String get retry => 'Réessayer';
 
   @override
   String get saveFolder => 'Enregistrer le dossier';
@@ -269,4 +356,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get arabic => 'العربية';
+
+  @override
+  String get markAsMissed => 'Marquer comme manqué';
 }

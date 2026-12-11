@@ -7,7 +7,7 @@
   "navTreatments": "العلاجات",
   "navCalendar": "المواعيد",
   "navProfile": "الملف الشخصي",
-  "nextDose": "الجرعة القادمة",
+  "nextDose": "الجرعة القادمة  : {time}",
   "markAsTaken": "تم أخذ الجرعة",
   "todayProgress": "اليوم - {done} من {total}",
   "appointments": "المواعيد الطبية",
