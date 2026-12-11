@@ -1,9 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/features/appointments/data/models/appointment.dart';
 import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
+import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/features/treatments/data/models/treatment.dart';
 import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +18,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _homePageState extends State<HomePage> {
-  String username = 'Karim';
   late DateTime now;
 
   @override
@@ -156,7 +154,17 @@ class _homePageState extends State<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Hello $username', style: Styles.H1),
+                      BlocBuilder<ProfileCubit, Map<String, dynamic>>(
+                        builder: (context, state) {
+                          if (state['status'] == 'ready') {
+                            return Text(
+                              'Hello ${state["name"]}',
+                              style: Styles.H1,
+                            );
+                          }
+                          return Text('Hello Heloderma!', style: Styles.H1);
+                        },
+                      ),
                       Text(DateFormat('EEEE, MMMM dd').format(now)),
                     ],
                   ),
@@ -174,7 +182,7 @@ class _homePageState extends State<HomePage> {
 
                 int nbTaken = 0;
                 int total = 0;
-                final treatments = state['data'] as List<Treatment>;
+                final treatments = (state['data'] as List).cast<Treatment>();
 
                 List<Map<String, dynamic>> doses = [];
 

@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:heloderma/core/router/main_screen.dart';
 import 'package:heloderma/core/services/app_analytics.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -63,6 +64,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => TreatmentCubit()),
         BlocProvider(create: (_) => AppointmentCubit()),
         BlocProvider(create: (_) => DocumentCubit()),
+        BlocProvider(create: (_) => ProfileCubit()),
         BlocProvider(
           create: (context) => VisitCubit(context.read<DocumentCubit>()),
         ),

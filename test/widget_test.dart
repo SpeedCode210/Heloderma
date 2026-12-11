@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Hello Karim'), findsOneWidget);
+    expect(find.text('Hello Heloderma!'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Folders'), findsOneWidget);
     expect(find.text('Treatments'), findsOneWidget);

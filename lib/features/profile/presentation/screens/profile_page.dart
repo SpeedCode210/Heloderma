@@ -3,6 +3,9 @@ import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/features/profile/logic/profile_cubit.dart';
+import 'package:heloderma/features/profile/presentation/screens/edit_profile.dart';
+import 'package:heloderma/features/profile/presentation/widgets/profile_avatar.dart';
 
 import 'package:heloderma/features/summary/presentation/screens/summary_screen.dart';
 
@@ -12,41 +15,8 @@ import '../../../settings/logic/local_cubit.dart';
 
 import 'package:heloderma/l10n/app_localizations.dart';
 
-class ProfileInfo {
-  final String name;
-  final int age;
-  final String gender;
-  final int heightCm;
-  final int weightKg;
-  final String bloodType;
-  final String allergies;
-  final String emergencyContact;
-
-  const ProfileInfo({
-    required this.name,
-    required this.age,
-    required this.gender,
-    required this.heightCm,
-    required this.weightKg,
-    required this.bloodType,
-    required this.allergies,
-    required this.emergencyContact,
-  });
-}
-
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
-
-  static const ProfileInfo _profile = ProfileInfo(
-    name: 'Karim',
-    age: 34,
-    gender: 'Male',
-    heightCm: 178,
-    weightKg: 76,
-    bloodType: 'O+',
-    allergies: 'Penicillin',
-    emergencyContact: '+213 555 12 34 56',
-  );
 
   Widget _languageSwitcher(BuildContext context) {
     final current = context.watch<LocaleCubit>().state.languageCode;
@@ -94,20 +64,34 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _identity(BuildContext context) {
+  int? _age(String? birthDateValue) {
+    if (birthDateValue == null || birthDateValue.isEmpty) return null;
+    final birthDate = DateTime.tryParse(birthDateValue);
+    if (birthDate == null) return null;
+
+    final now = DateTime.now();
+    var age = now.year - birthDate.year;
+    if (now.month < birthDate.month ||
+        (now.month == birthDate.month && now.day < birthDate.day)) {
+      age--;
+    }
+    return age < 0 ? null : age;
+  }
+
+  Widget _identity(BuildContext context, Map<String, dynamic> profile) {
+    final name = profile['name'] as String? ?? '';
+    final sex = profile['sex'] as String?;
+    final age = _age(profile['birth_date'] as String?);
+    final details = [
+      if (age != null) '$age years',
+      if (sex != null && sex.isNotEmpty) sex,
+    ];
+
     return Row(
       children: [
-        CircleAvatar(
-          radius: 28,
-          backgroundColor: HelodermaColors.bgPink,
-          child: Text(
-            _profile.name[0].toUpperCase(),
-            style: const TextStyle(
-              color: HelodermaColors.darkPink,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+        ProfileAvatar(
+          avatarPath: profile['avatar_path'] as String?,
+          name: name,
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -115,12 +99,12 @@ class ProfilePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _profile.name,
+                name,
                 style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
               ),
               const SizedBox(height: 2),
               Text(
-                '${_profile.age} years · ${_profile.gender}',
+                details.isEmpty ? 'Personal information' : details.join(' · '),
                 style: TextStyle(color: Colors.grey[600]),
               ),
             ],
@@ -140,12 +124,18 @@ class ProfilePage extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey[600])),
-          Text(
-            value,
-            style: const TextStyle(
-              color: HelodermaColors.darkBlue,
-              fontWeight: FontWeight.w700,
+          Expanded(
+            child: Text(label, style: TextStyle(color: Colors.grey[600])),
+          ),
+          const SizedBox(width: 16),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: HelodermaColors.darkBlue,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -153,13 +143,26 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Widget _infoTable(AppLocalizations l10n) {
+  String _textValue(dynamic value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? '—' : text;
+  }
+
+  String _measurementValue(dynamic value, String unit) {
+    if (value is! num) return '—';
+    final formatted = value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(1);
+    return '$formatted $unit';
+  }
+
+  Widget _infoTable(AppLocalizations l10n, Map<String, dynamic> profile) {
     final rows = <List<String>>[
-      [l10n.height, '${_profile.heightCm} cm'],
-      [l10n.weight, '${_profile.weightKg} kg'],
-      [l10n.bloodType, _profile.bloodType],
-      [l10n.allergies, _profile.allergies],
-      [l10n.emergencyContact, _profile.emergencyContact],
+      [l10n.height, _measurementValue(profile['height_cm'], 'cm')],
+      [l10n.weight, _measurementValue(profile['weight_kg'], 'kg')],
+      [l10n.bloodType, _textValue(profile['blood_type'])],
+      [l10n.allergies, _textValue(profile['allergies'])],
+      [l10n.emergencyContact, _textValue(profile['emergency_contact'])],
     ];
     return Column(
       children: [
@@ -197,7 +200,7 @@ class ProfilePage extends StatelessWidget {
                   color: HelodermaColors.bgPink,
                   shape: BoxShape.circle,
                 ),
-                child: svgIcon(icon),
+                child: svgIcon(icon, color: HelodermaColors.darkPink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -227,6 +230,85 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
+  void _openProfileEditor(
+    BuildContext context, {
+    Map<String, dynamic>? profile,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: RouteSettings(
+          name: profile == null ? 'create-profile' : 'edit-profile',
+        ),
+        builder: (_) => EditProfileScreen(profile: profile),
+      ),
+    );
+  }
+
+  Widget _emptyProfile(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Create your profile',
+              textAlign: TextAlign.center,
+              style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Add your personal information to personalize Heloderma.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => _openProfileEditor(context),
+              style: Styles.blueButtonStyle,
+              child: const Text(
+                'Create profile',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _profileError(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Unable to load your profile',
+              textAlign: TextAlign.center,
+              style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Please try again.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => context.read<ProfileCubit>().load(),
+              style: Styles.blueButtonStyle,
+              child: const Text('Retry', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -235,43 +317,62 @@ class ProfilePage extends StatelessWidget {
         ? 'assets/ui/chevron-left.svg'
         : 'assets/ui/chevron-right.svg';
 
-    return SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _identity(context),
-              const SizedBox(height: 24),
-              _infoTable(l10n),
-              const SizedBox(height: 32),
-              Text(
-                l10n.options,
-                style: Styles.H3.copyWith(
-                  color: HelodermaColors.darkBlue,
-                  fontSize: 14,
+    return BlocBuilder<ProfileCubit, Map<String, dynamic>>(
+      builder: (context, state) {
+        if (state['status'] == 'loading') {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state['status'] == 'uninitialized') {
+          return _emptyProfile(context);
+        }
+        if (state['status'] == 'error') {
+          return _profileError(context);
+        }
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _identity(context, state),
+                const SizedBox(height: 24),
+                _infoTable(l10n, state),
+                const SizedBox(height: 32),
+                Text(
+                  l10n.options,
+                  style: Styles.H3.copyWith(
+                    color: HelodermaColors.darkBlue,
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _optionTile(
-                icon: 'assets/sharing/document.svg',
-                title: l10n.summary,
-                subtitle: l10n.summarySubtitle,
-                arrow: arrow,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      settings: const RouteSettings(
-                        name: 'summary',
+                const SizedBox(height: 12),
+                _optionTile(
+                  icon: 'assets/navigation/nav-profile.svg',
+                  title: 'Edit profile',
+                  subtitle: 'Update your personal information',
+                  arrow: arrow,
+                  onTap: () => _openProfileEditor(context, profile: state),
+                ),
+                const SizedBox(height: 12),
+                _optionTile(
+                  icon: 'assets/sharing/document.svg',
+                  title: l10n.summary,
+                  subtitle: l10n.summarySubtitle,
+                  arrow: arrow,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        settings: const RouteSettings(name: 'summary'),
+                        builder: (_) => const SummaryScreen(),
                       ),
-                      builder: (_) => const SummaryScreen(),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
+        );
+      },
     );
   }
 }
