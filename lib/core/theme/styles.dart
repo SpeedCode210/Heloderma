@@ -13,7 +13,7 @@ const TextStyle H3 = const TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 const ButtonStyle blueButtonStyle = ButtonStyle(
   backgroundColor: WidgetStatePropertyAll<Color>(darkBlue),
   padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-    EdgeInsets.symmetric(vertical: 24),
+    EdgeInsets.symmetric(vertical: 16),
   ),
   shape: MaterialStatePropertyAll<RoundedRectangleBorder>(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
@@ -23,7 +23,7 @@ const ButtonStyle blueButtonStyle = ButtonStyle(
 const ButtonStyle whiteButtonStyle = ButtonStyle(
   backgroundColor: WidgetStatePropertyAll<Color>(Colors.white),
   padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-    EdgeInsets.symmetric(vertical: 18),
+    EdgeInsets.symmetric(vertical: 4),
   ),
   shape: MaterialStatePropertyAll<RoundedRectangleBorder>(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
@@ -32,7 +32,7 @@ const ButtonStyle whiteButtonStyle = ButtonStyle(
 
 const ButtonStyle transparentButtonStyle = ButtonStyle(
   padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-    EdgeInsets.symmetric(vertical: 18),
+    EdgeInsets.symmetric(vertical: 4),
   ),
   shape: MaterialStatePropertyAll<RoundedRectangleBorder>(
     RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),

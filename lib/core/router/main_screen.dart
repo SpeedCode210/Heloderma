@@ -48,46 +48,63 @@ class _mainScreenState extends State<MainScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey[300]!, width: 2),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.grey[300]!, width: 2),
+                  ),
                 ),
+                child: _widgetOptions.elementAt(_selectedIndex),
               ),
-              child: _widgetOptions.elementAt(_selectedIndex),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: BottomNavigationBar(
         items: <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: svgIcon('assets/navigation/nav-home.svg'),
-            activeIcon: svgIcon('assets/navigation/nav-home-active.svg'),
+            icon: svgIcon('assets/navigation/nav-home.svg', size: 20),
+            activeIcon: svgIcon(
+              'assets/navigation/nav-home-active.svg',
+              size: 20,
+            ),
             label: l10n.navHome,
           ),
           BottomNavigationBarItem(
-            icon: svgIcon('assets/navigation/nav-folders.svg'),
-            activeIcon: svgIcon('assets/navigation/nav-folders-active.svg'),
+            icon: svgIcon('assets/navigation/nav-folders.svg', size: 20),
+            activeIcon: svgIcon(
+              'assets/navigation/nav-folders-active.svg',
+              size: 20,
+            ),
             label: l10n.navFolders,
           ),
           BottomNavigationBarItem(
-            icon: svgIcon('assets/navigation/nav-treatments.svg'),
-            activeIcon: svgIcon('assets/navigation/nav-treatments-active.svg'),
+            icon: svgIcon('assets/navigation/nav-treatments.svg', size: 20),
+            activeIcon: svgIcon(
+              'assets/navigation/nav-treatments-active.svg',
+              size: 20,
+            ),
             label: l10n.navTreatments,
           ),
           BottomNavigationBarItem(
-            icon: svgIcon('assets/navigation/nav-calendar.svg'),
-            activeIcon: svgIcon('assets/navigation/nav-calendar-active.svg'),
+            icon: svgIcon('assets/navigation/nav-calendar.svg', size: 20),
+            activeIcon: svgIcon(
+              'assets/navigation/nav-calendar-active.svg',
+              size: 20,
+            ),
             label: l10n.navCalendar,
           ),
           BottomNavigationBarItem(
-            icon: svgIcon('assets/navigation/nav-profile.svg'),
-            activeIcon: svgIcon('assets/navigation/nav-profile-active.svg'),
+            icon: svgIcon('assets/navigation/nav-profile.svg', size: 20),
+            activeIcon: svgIcon(
+              'assets/navigation/nav-profile-active.svg',
+              size: 20,
+            ),
             label: l10n.navProfile,
           ),
         ],

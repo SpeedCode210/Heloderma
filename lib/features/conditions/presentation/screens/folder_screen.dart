@@ -209,131 +209,133 @@ class _FolderScreenState extends State<FolderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-                SizedBox(width: 16),
-                Container(
-                  decoration: BoxDecoration(
-                    color: HelodermaColors.bgPink,
-                    borderRadius: BorderRadius.circular(1000),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: svgIcon(
-                      widget.conditionIcon == null ||
-                              widget.conditionIcon!.isEmpty
-                          ? 'assets/conditions/heart.svg'
-                          : widget.conditionIcon!,
+                  SizedBox(width: 16),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: HelodermaColors.bgPink,
+                      borderRadius: BorderRadius.circular(1000),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: svgIcon(
+                        widget.conditionIcon == null ||
+                                widget.conditionIcon!.isEmpty
+                            ? 'assets/conditions/heart.svg'
+                            : widget.conditionIcon!,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 16),
-                Text(widget.conditionName, style: Styles.H1),
-              ],
-            ),
-            SizedBox(height: 16),
-            Container(
-              padding: EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.grey[100]!,
-                borderRadius: BorderRadius.circular(12),
+                  SizedBox(width: 16),
+                  Text(widget.conditionName, style: Styles.H1),
+                ],
               ),
-              child: Row(
-                spacing: 12,
-                children: [
-                  for (int i = 0; i < _labels.length; i++)
-                    i == _selectedTab
-                        ? Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  _selectedTab = i;
-                                });
-                              },
-                              style: Styles.whiteButtonStyle,
-                              child: Text(
-                                '${_labels[i]}s',
-                                style: TextStyle(
-                                  color: HelodermaColors.darkBlue,
-                                  fontWeight: FontWeight.w600,
+              SizedBox(height: 16),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100]!,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    for (int i = 0; i < _labels.length; i++)
+                      i == _selectedTab
+                          ? Expanded(
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedTab = i;
+                                  });
+                                },
+                                style: Styles.whiteButtonStyle,
+                                child: Text(
+                                  '${_labels[i]}s',
+                                  style: TextStyle(
+                                    color: HelodermaColors.darkBlue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Expanded(
+                              child: TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedTab = i;
+                                  });
+                                },
+                                style: Styles.transparentButtonStyle,
+                                child: Text(
+                                  '${_labels[i]}s',
+                                  style: TextStyle(color: Colors.grey[800]!),
                                 ),
                               ),
                             ),
-                          )
-                        : Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _selectedTab = i;
-                                });
-                              },
-                              style: Styles.transparentButtonStyle,
-                              child: Text(
-                                '${_labels[i]}s',
-                                style: TextStyle(color: Colors.grey[800]!),
-                              ),
-                            ),
-                          ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 8),
-            Expanded(child: _getMainView(context)),
-            ElevatedButton(
-              style: Styles.blueButtonStyle,
-              onPressed: () {
-                if (_selectedTab == 0) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      settings: const RouteSettings(name: 'visit_form'),
-                      builder: (_) =>
-                          AddVisitScreen(conditionName: widget.conditionName),
-                    ),
-                  );
-                }
-                if (_selectedTab == 1) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      settings: const RouteSettings(name: 'document_form'),
-                      builder: (_) => AddDocumentScreen(
-                        conditionName: widget.conditionName,
+              SizedBox(height: 8),
+              Expanded(child: _getMainView(context)),
+              ElevatedButton(
+                style: Styles.blueButtonStyle,
+                onPressed: () {
+                  if (_selectedTab == 0) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        settings: const RouteSettings(name: 'visit_form'),
+                        builder: (_) =>
+                            AddVisitScreen(conditionName: widget.conditionName),
                       ),
-                    ),
-                  );
-                }
-                if (_selectedTab == 2) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      settings: const RouteSettings(name: 'treatment_form'),
-                      builder: (_) => AddTreatmentScreen(
-                        conditionName: widget.conditionName,
+                    );
+                  }
+                  if (_selectedTab == 1) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        settings: const RouteSettings(name: 'document_form'),
+                        builder: (_) => AddDocumentScreen(
+                          conditionName: widget.conditionName,
+                        ),
                       ),
+                    );
+                  }
+                  if (_selectedTab == 2) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        settings: const RouteSettings(name: 'treatment_form'),
+                        builder: (_) => AddTreatmentScreen(
+                          conditionName: widget.conditionName,
+                        ),
+                      ),
+                    );
+                  }
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    svgIcon('assets/ui/plus-white.svg', size: 11),
+                    Text(
+                      ' Add ${_labels[_selectedTab]}',
+                      style: TextStyle(color: Colors.white),
                     ),
-                  );
-                }
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  svgIcon('assets/ui/plus-white.svg', size: 11),
-                  Text(
-                    ' Add ${_labels[_selectedTab]}',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

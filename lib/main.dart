@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:heloderma/core/router/main_screen.dart';
 import 'package:heloderma/core/services/app_analytics.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/summary/logic/home_appointments_cubit.dart';
+import 'package:heloderma/features/summary/logic/home_treatments_cubit.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -32,8 +35,22 @@ Future<void> main() async {
   await initMyApp();
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  AppAnalytics.initialize();
+  final firebaseSupported =
+      kIsWeb ||
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android ||
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS ||
+        TargetPlatform.windows => true,
+        TargetPlatform.fuchsia || TargetPlatform.linux => false,
+      };
+
+  if (firebaseSupported) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    AppAnalytics.initialize();
+  }
   runApp(const MyApp());
 }
 
@@ -47,6 +64,8 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => LocaleCubit()),
         BlocProvider(create: (_) => TreatmentCubit()),
         BlocProvider(create: (_) => AppointmentCubit()),
+        BlocProvider(create: (_) => HomeAppointmentsCubit()),
+        BlocProvider(create: (_) => HomeTreatmentsCubit()),
         BlocProvider(create: (_) => DocumentCubit()),
         BlocProvider(
           create: (context) => VisitCubit(context.read<DocumentCubit>()),

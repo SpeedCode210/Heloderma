@@ -61,7 +61,6 @@ dependencies:
   firebase_analytics: ^13.1.0
   http: ^1.6.0
   open_filex: ^5.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

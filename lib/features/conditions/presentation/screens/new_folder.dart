@@ -214,113 +214,116 @@ class _NewFolderState extends State<NewFolderScreen> {
     return BlocProvider.value(
       value: _diseaseSearchCubit,
       child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            spacing: 8,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                  const SizedBox(width: 16),
-                  Text('New Folder', style: Styles.H1),
-                ],
-              ),
-              Expanded(
-                child: ListView(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Form(
-                      child: Column(
-                        spacing: 16,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _conditionAutocompleteField(),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              'Icon',
-                              textAlign: TextAlign.start,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (int i = 0; i < _icons.length; i++)
-                                IconButton(
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: HelodermaColors.bgPink,
-                                    side: BorderSide(
-                                      color: _selectedIcon == i
-                                          ? HelodermaColors.darkPink
-                                          : Colors.transparent,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  icon: svgIcon(_icons[i], size: 28),
-                                  onPressed: () {
-                                    setState(() {
-                                      _selectedIcon = i;
-                                    });
-                                  },
-                                ),
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              'Followed since',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ),
-                          TextFormField(
-                            controller: _followedSinceController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(4),
-                            ],
-                            decoration: InputDecoration(
-                              hintText: 'e.g. ${DateTime.now().year}',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
-                                  color: Colors.grey.shade300,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    IconButton(
+                      icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
+                    const SizedBox(width: 16),
+                    Text('New Folder', style: Styles.H1),
                   ],
                 ),
-              ),
-              ElevatedButton(
-                onPressed: _saving ? null : _saveFolder,
-                style: Styles.blueButtonStyle,
-                child: Text(
-                  _saving ? 'Saving...' : 'Save Folder',
-                  style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      Form(
+                        child: Column(
+                          spacing: 16,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _conditionAutocompleteField(),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                                'Icon',
+                                textAlign: TextAlign.start,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (int i = 0; i < _icons.length; i++)
+                                  IconButton(
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: HelodermaColors.bgPink,
+                                      side: BorderSide(
+                                        color: _selectedIcon == i
+                                            ? HelodermaColors.darkPink
+                                            : Colors.transparent,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    icon: svgIcon(_icons[i], size: 28),
+                                    onPressed: () {
+                                      setState(() {
+                                        _selectedIcon = i;
+                                      });
+                                    },
+                                  ),
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                                'Followed since',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                            TextFormField(
+                              controller: _followedSinceController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(4),
+                              ],
+                              decoration: InputDecoration(
+                                hintText: 'e.g. ${DateTime.now().year}',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                ElevatedButton(
+                  onPressed: _saving ? null : _saveFolder,
+                  style: Styles.blueButtonStyle,
+                  child: Text(
+                    _saving ? 'Saving...' : 'Save Folder',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

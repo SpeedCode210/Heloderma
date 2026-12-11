@@ -235,8 +235,7 @@ class ProfilePage extends StatelessWidget {
         ? 'assets/ui/chevron-left.svg'
         : 'assets/ui/chevron-right.svg';
 
-    return SafeArea(
-      child: SingleChildScrollView(
+    return SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -273,7 +272,6 @@ class ProfilePage extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }

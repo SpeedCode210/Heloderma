@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_filex/open_filex.dart';
 
@@ -13,7 +15,8 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
   final _storage = FileStorageService.instance;
 
   int? _conditionId;
-  DocumentCubit() : super({'data': <Document>[], 'state': 'loading', 'message': ''}) {
+  DocumentCubit()
+    : super({'data': <Document>[], 'state': 'loading', 'message': ''}) {
     load();
   }
 
@@ -41,7 +44,8 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
       final cleanNotes = notes?.trim();
       final doc = Document(
         title: title.trim(),
-        conditionId: conditionId ?? await _conditionDB.findOrCreateId(condition),
+        conditionId:
+            conditionId ?? await _conditionDB.findOrCreateId(condition),
         visitId: visitId,
         documentDate: date,
         notes: (cleanNotes == null || cleanNotes.isEmpty) ? null : cleanNotes,
@@ -78,6 +82,18 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
       if (!await file.exists()) {
         return ReturnResult(state: false, message: 'File not found');
       }
+      if (Platform.isLinux) {
+        final result = await Process.run('xdg-open', [file.path]);
+        if (result.exitCode != 0) {
+          final message = result.stderr.toString().trim();
+          return ReturnResult(
+            state: false,
+            message: message.isEmpty ? 'Could not open file' : message,
+          );
+        }
+        return ReturnResult(state: true, message: '');
+      }
+
       final result = await OpenFilex.open(file.path);
       if (result.type != ResultType.done) {
         return ReturnResult(state: false, message: result.message);
@@ -92,9 +108,7 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
     try {
       final conditionId = _conditionId;
       final rows = conditionId == null
-          ? await _documentDB.getRecords(
-              orderBy: 'document_date DESC, id DESC',
-            )
+          ? await _documentDB.getRecords(orderBy: 'document_date DESC, id DESC')
           : await _documentDB.getByCondition(conditionId);
       emit({
         'data': rows.map(Document.fromMap).toList(),
@@ -105,5 +119,4 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
       emit({'data': <Document>[], 'state': 'error', 'message': e.toString()});
     }
   }
-
 }

@@ -25,7 +25,7 @@ class TreatmentsPage extends StatelessWidget {
     BuildContext context,
     Map<String, dynamic> dose,
   ) async {
-    final result = await context.read<TreatmentCubit>().changeDoseStatus(dose);
+    final result = await context.read<TreatmentCubit>().changeDoseStatus(dose: dose);
     if (!result.state && context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(result.message)));

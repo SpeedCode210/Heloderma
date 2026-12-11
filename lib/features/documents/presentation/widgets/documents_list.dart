@@ -28,12 +28,7 @@ class DocumentsList extends StatelessWidget {
             .where((document) => document.conditionId == conditionId)
             .toList();
         if (documents.isEmpty) {
-          return Center(
-            child: Text(
-              'No documents yet',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-          );
+          return Center(child: Text('No documents yet'));
         }
         return ListView.builder(
           itemCount: documents.length,

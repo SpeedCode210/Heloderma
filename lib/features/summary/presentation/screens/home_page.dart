@@ -1,37 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/features/appointments/data/models/appointment.dart';
+import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
+import 'package:heloderma/features/summary/logic/home_appointments_cubit.dart';
+import 'package:heloderma/features/treatments/data/models/treatment.dart';
+import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
 import 'package:intl/intl.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 
 import 'package:heloderma/core/constants/icons.dart';
-
-class MedicationReminder {
-  DateTime time;
-  String name;
-  String dose;
-  bool taken;
-
-  MedicationReminder({
-    required this.time,
-    required this.name,
-    required this.dose,
-    required this.taken,
-  });
-}
-
-class Appointment {
-  DateTime time;
-  String name;
-  String specialty;
-  String location;
-
-  Appointment({
-    required this.time,
-    required this.name,
-    required this.specialty,
-    required this.location,
-  });
-}
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -43,43 +23,18 @@ class _homePageState extends State<HomePage> {
   String username = 'Karim';
   late DateTime now;
 
-  List<MedicationReminder> reminders = [
-    MedicationReminder(
-      time: DateTime(0, 1, 1, 8, 0),
-      name: 'Metformin',
-      dose: '850 mg',
-      taken: true,
-    ),
-    MedicationReminder(
-      time: DateTime(0, 1, 1, 13, 0),
-      name: 'Amlodipine',
-      dose: '5 mg',
-      taken: false,
-    ),
-    MedicationReminder(
-      time: DateTime(0, 1, 1, 20, 0),
-      name: 'Metformin',
-      dose: '850 mg',
-      taken: false,
-    ),
-  ];
-
-  List<Appointment> appointments = [
-    Appointment(
-      time: DateTime(2026, 11, 12, 10, 30),
-      name: 'Dr Benali',
-      specialty: 'Cardiology',
-      location: 'El Azhar Clinic, Algiers',
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
     now = DateTime.now();
   }
 
-  Widget _reminderWidget(MedicationReminder reminder) {
+  Widget _reminderWidget({
+    required String time,
+    required String name,
+    required String dose,
+    required String taken,
+  }) {
     return Container(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Colors.grey[200]!, width: 2)),
@@ -88,14 +43,14 @@ class _homePageState extends State<HomePage> {
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Text(DateFormat('jm').format(reminder.time), style: Styles.H3),
+          SizedBox(child: Text(time, style: Styles.H3), width: 75),
           SizedBox(width: 32),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(reminder.name, style: Styles.H3),
-                Text(reminder.dose),
+                Text(name, style: Styles.H3),
+                Text(dose),
               ],
             ),
           ),
@@ -104,11 +59,17 @@ class _homePageState extends State<HomePage> {
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
                 width: 1,
-                color: (reminder.taken
+                color: taken == 'taken'
+                    ? HelodermaColors.blue
+                    : taken == 'missed'
                     ? HelodermaColors.darkPink
-                    : Colors.grey[300]!),
+                    : Colors.grey[300]!,
               ),
-              color: reminder.taken ? HelodermaColors.darkPink : Colors.white,
+              color: taken == 'taken'
+                  ? HelodermaColors.blue
+                  : taken == 'missed'
+                  ? HelodermaColors.darkPink
+                  : Colors.white,
             ),
             child: SizedBox(width: 24, height: 24),
           ),
@@ -133,14 +94,14 @@ class _homePageState extends State<HomePage> {
               Column(
                 children: [
                   Text(
-                    DateFormat('d').format(appointment.time),
+                    DateFormat('d').format(appointment.date),
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: HelodermaColors.darkBlue,
                     ),
                   ),
-                  Text(DateFormat('MMM').format(appointment.time)),
+                  Text(DateFormat('MMM').format(appointment.date)),
                 ],
               ),
               SizedBox(width: 28),
@@ -149,13 +110,16 @@ class _homePageState extends State<HomePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appointment.name + ' - ' + appointment.specialty,
+                      appointment.doctor +
+                          ((appointment.condition == '')
+                              ? ''
+                              : (' - ${appointment.condition}')),
                       style: Styles.H3,
                     ),
                     Text(
-                      DateFormat('jm').format(appointment.time) +
+                      DateFormat('jm').format(appointment.date) +
                           ' - ' +
-                          appointment.location,
+                          appointment.place,
                     ),
                   ],
                 ),
@@ -165,6 +129,18 @@ class _homePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  int _toMinutes(String time) {
+    final parts = time.trim().split(RegExp(r'[:\s]+'));
+    int hour = int.parse(parts[0]);
+    final int minute = int.parse(parts[1]);
+    final String period = parts[2].toUpperCase();
+
+    if (period == 'PM' && hour != 12) hour += 12;
+    if (period == 'AM' && hour == 12) hour = 0;
+
+    return hour * 60 + minute;
   }
 
   @override
@@ -190,69 +166,194 @@ class _homePageState extends State<HomePage> {
               ],
             ),
             SizedBox(height: 24),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(width: 1, color: Colors.grey[300]!),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Column(
+
+            BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
+              builder: (context, state) {
+                if (state['state'] == 'loading') {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                int nbTaken = 0;
+                int total = 0;
+                final treatments = state['data'] as List<Treatment>;
+
+                List<Map<String, dynamic>> doses = [];
+
+                for (final treatment in treatments) {
+                  if (!treatment.isDueOn(DateTime.now())) continue;
+                  for (int i = 0; i < treatment.today.length; i++) {
+                    Map<String, dynamic> data = {
+                      'doseInfo': treatment.today[i],
+                    };
+                    data['taken'] = treatment.today[i]['status'];
+                    if (data['taken'] == 'taken') nbTaken++;
+                    data['name'] = treatment.medication;
+                    data['time'] = treatment.today[i]['time'];
+                    data['dose'] = treatment.dose + ' mg';
+                    doses.add(data);
+                    total++;
+                  }
+                }
+
+                doses.sort(
+                  (a, b) =>
+                      _toMinutes(a['time']).compareTo(_toMinutes(b['time'])),
+                );
+
+                int firstUntaken = 0;
+                for (int i = 0; i < doses.length; i++) {
+                  if (firstUntaken == i && doses[i]['taken'] != 'pending') {
+                    firstUntaken++;
+                  }
+                }
+
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (firstUntaken < total)
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            width: 1,
+                            color: Colors.grey[300]!,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Next Dose : ${doses[firstUntaken]['time']}',
+                                textAlign: TextAlign.start,
+                                style: TextStyle(color: Colors.grey[600]!),
+                              ),
+                              SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: HelodermaColors.bgPink,
+                                      borderRadius: BorderRadius.circular(1000),
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12),
+                                      child: svgIcon(
+                                        'assets/treatments/pill-red.svg',
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${doses[firstUntaken]['name']}',
+                                        style: Styles.H2,
+                                      ),
+                                      Text(
+                                        '${doses[firstUntaken]["dose"]}',
+                                        style: TextStyle(
+                                          color: Colors.grey[600]!,
+                                        ),
+                                        textAlign: TextAlign.start,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 12),
+                              Row(
+                                spacing: 12,
+                                children: [
+                                  Expanded(
+                                    child: FilledButton(
+                                      child: Text('Mark as missed'),
+                                      onPressed: () {
+                                        context
+                                            .read<TreatmentCubit>()
+                                            .changeDoseStatus(
+                                              dose:
+                                                  doses[firstUntaken]['doseInfo'],
+                                              next: 'missed',
+                                            );
+                                      },
+                                      style: Styles.blueButtonStyle,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: FilledButton(
+                                      child: Text('Mark as taken'),
+                                      onPressed: () {
+                                        context
+                                            .read<TreatmentCubit>()
+                                            .changeDoseStatus(
+                                              dose:
+                                                  doses[firstUntaken]['doseInfo'],
+                                              next: 'taken',
+                                            );
+                                      },
+                                      style: Styles.blueButtonStyle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    SizedBox(height: 24),
                     Text(
-                      'Next Dose : 1:00 PM',
+                      'Today - ${nbTaken} of ${total}',
+                      style: Styles.H2,
                       textAlign: TextAlign.start,
-                      style: TextStyle(color: Colors.grey[600]!),
                     ),
                     SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: HelodermaColors.bgPink,
-                            borderRadius: BorderRadius.circular(1000),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(12),
-                            child: svgIcon('assets/treatments/pill-red.svg'),
-                          ),
-                        ),
-                        SizedBox(width: 12),
-                        Column(
-                          children: [
-                            Text('Amlodipine', style: Styles.H2),
-                            Text(
-                              '5 mg - 1 Tablet',
-                              style: TextStyle(color: Colors.grey[600]!),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12),
-                    FilledButton(
-                      child: Text('Mark as taken'),
-                      onPressed: () {},
-                      style: Styles.blueButtonStyle,
-                    ),
+                    for (final dose in doses)
+                      _reminderWidget(
+                        time: dose['time'],
+                        name: dose['name'],
+                        dose: dose['dose'],
+                        taken: dose['taken'],
+                      ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
-            SizedBox(height: 24),
-            Text(
-              'Today - ${1} of ${4}',
-              style: Styles.H2,
-              textAlign: TextAlign.start,
-            ),
-            SizedBox(height: 8),
-            for (int i = 0; i < reminders.length; i++)
-              _reminderWidget(reminders[i]),
             SizedBox(height: 12),
             Text('Appointments', style: Styles.H2, textAlign: TextAlign.start),
-            for (int i = 0; i < appointments.length; i++)
-              _appointmentWidget(appointments[i]),
+            BlocBuilder<AppointmentCubit, Map<String, dynamic>>(
+              builder: (context, state) {
+                if (state['state'] == 'loading') {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final appointments = (state['data'] as List)
+                    .cast<Appointment>();
+                final upcoming = appointments.toList()
+                  ..sort((a, b) {
+                    final byDate = a.date.compareTo(b.date);
+                    if (byDate != 0) return byDate;
+                    return (a.time.hour * 60 + a.time.minute).compareTo(
+                      b.time.hour * 60 + b.time.minute,
+                    );
+                  });
+
+                return upcoming.isEmpty
+                    ? Text(
+                        'No upcoming appointments',
+                        style: TextStyle(color: Colors.grey[600]),
+                      )
+                    : Column(
+                        children: [
+                          for (int i = 0; i < upcoming.length; i++)
+                            _appointmentWidget(upcoming[i]),
+                        ],
+                      );
+              },
+            ),
           ],
         ),
       ),

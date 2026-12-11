@@ -275,65 +275,63 @@ class CalendarPage extends StatelessWidget {
             );
           });
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Calendar', style: Styles.H1),
-            Row(
-              children: [
-                Text(
-                  '${_months[month.month - 1]} ${month.year}',
-                  style: TextStyle(color: Colors.grey[600]),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                  onPressed: () =>
-                      context.read<AppointmentCubit>().changeMonth(-1),
-                ),
-                IconButton(
-                  icon: svgIcon('assets/ui/chevron-right.svg', size: 12),
-                  onPressed: () =>
-                      context.read<AppointmentCubit>().changeMonth(1),
-                ),
-              ],
-            ),
-            _weekdays(),
-            _calendarGrid(context, month, selected, appointments),
-            const SizedBox(height: 24),
-            Text(
-              'Upcoming',
-              style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: upcoming.isEmpty
-                  ? Text(
-                      'No upcoming appointments',
-                      style: TextStyle(color: Colors.grey[600]),
-                    )
-                  : ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        for (int i = 0; i < upcoming.length; i++)
-                          _appointmentRow(context, upcoming[i], i == 0),
-                      ],
-                    ),
-            ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _addAppointment(context),
-                icon: svgIcon('assets/ui/plus-white.svg', size: 11),
-                label: const Text('Add appointment'),
-                style: Styles.blueButtonStyle,
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Calendar', style: Styles.H1),
+          Row(
+            children: [
+              Text(
+                '${_months[month.month - 1]} ${month.year}',
+                style: TextStyle(color: Colors.grey[600]),
               ),
+              const Spacer(),
+              IconButton(
+                icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                onPressed: () =>
+                    context.read<AppointmentCubit>().changeMonth(-1),
+              ),
+              IconButton(
+                icon: svgIcon('assets/ui/chevron-right.svg', size: 12),
+                onPressed: () =>
+                    context.read<AppointmentCubit>().changeMonth(1),
+              ),
+            ],
+          ),
+          _weekdays(),
+          _calendarGrid(context, month, selected, appointments),
+          const SizedBox(height: 24),
+          Text(
+            'Upcoming',
+            style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: upcoming.isEmpty
+                ? Text(
+                    'No upcoming appointments',
+                    style: TextStyle(color: Colors.grey[600]),
+                  )
+                : ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (int i = 0; i < upcoming.length; i++)
+                        _appointmentRow(context, upcoming[i], i == 0),
+                    ],
+                  ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _addAppointment(context),
+              icon: svgIcon('assets/ui/plus-white.svg', size: 11),
+              label: const Text('Add appointment'),
+              style: Styles.blueButtonStyle,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

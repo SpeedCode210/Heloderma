@@ -55,6 +55,8 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_default_size(window, 1280, 720);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Force the Skia renderer; Impeller on Linux renders vector edges poorly here.
+  fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
@@ -136,10 +138,6 @@ static void my_application_class_init(MyApplicationClass* klass) {
 static void my_application_init(MyApplication* self) {}
 
 MyApplication* my_application_new() {
-  // Force the Skia renderer; Impeller on Linux renders vector edges poorly here.
-  g_setenv("FLUTTER_ENGINE_SWITCHES", "1", TRUE);
-  g_setenv("FLUTTER_ENGINE_SWITCH_1", "enable-impeller=false", TRUE);
-
   // Set the program name to the application ID, which helps various systems
   // like GTK and desktop environments map this running application to its
   // corresponding .desktop file. This ensures better integration by allowing

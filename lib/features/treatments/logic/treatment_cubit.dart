@@ -80,13 +80,18 @@ class TreatmentCubit extends Cubit<Map<String, dynamic>> {
     }
   }
 
-  Future<ReturnResult> changeDoseStatus(Map<String, dynamic> dose) async {
+  Future<ReturnResult> changeDoseStatus({
+    required Map<String, dynamic> dose,
+    String? next,
+  }) async {
     try {
-      String next = 'pending';
-      if (dose['status'] == 'pending') {
-        next = 'taken';
-      } else if (dose['status'] == 'taken') {
-        next = 'missed';
+      if (next == null) {
+        next = 'pending';
+        if (dose['status'] == 'pending') {
+          next = 'taken';
+        } else if (dose['status'] == 'taken') {
+          next = 'missed';
+        }
       }
       await _doseDB.setStatus(dose['id'], next);
       await _refresh();

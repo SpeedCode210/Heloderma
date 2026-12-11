@@ -57,23 +57,21 @@ class DefaultFirebaseOptions {
     projectId: 'heloderma-5efcb',
     storageBucket: 'heloderma-5efcb.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyA_1nGB-dInO4Js4ZYd9YekVJjfjSeYnnA',
     appId: '1:237670098225:ios:c225b2ef917fd785497c10',
     messagingSenderId: '237670098225',
     projectId: 'heloderma-5efcb',
     storageBucket: 'heloderma-5efcb.firebasestorage.app',
-    iosBundleId: 'com.heloderma.app',
+    iosBundleId: 'com.example.heloderma',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyA_1nGB-dInO4Js4ZYd9YekVJjfjSeYnnA',
     appId: '1:237670098225:ios:c225b2ef917fd785497c10',
     messagingSenderId: '237670098225',
     projectId: 'heloderma-5efcb',
     storageBucket: 'heloderma-5efcb.firebasestorage.app',
-    iosBundleId: 'com.heloderma.app',
+    iosBundleId: 'com.example.heloderma',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
