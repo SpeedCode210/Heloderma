@@ -277,40 +277,30 @@ class _homePageState extends State<HomePage> {
                                 ],
                               ),
                               SizedBox(height: 12),
-                              Row(
-                                spacing: 12,
-                                children: [
-                                  Expanded(
-                                    child: FilledButton(
-                                      child: Text(l10n.markAsMissed),
-                                      onPressed: () {
-                                        context
-                                            .read<TreatmentCubit>()
-                                            .changeDoseStatus(
-                                              dose:
-                                                  doses[firstUntaken]['doseInfo'],
-                                              next: 'missed',
-                                            );
-                                      },
-                                      style: Styles.blueButtonStyle,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: FilledButton(
-                                      child: Text(l10n.markAsTaken),
-                                      onPressed: () {
-                                        context
-                                            .read<TreatmentCubit>()
-                                            .changeDoseStatus(
-                                              dose:
-                                                  doses[firstUntaken]['doseInfo'],
-                                              next: 'taken',
-                                            );
-                                      },
-                                      style: Styles.blueButtonStyle,
-                                    ),
-                                  ),
-                                ],
+                              FilledButton(
+                                child: Text(l10n.markAsMissed),
+                                onPressed: () {
+                                  context
+                                      .read<TreatmentCubit>()
+                                      .changeDoseStatus(
+                                        dose: doses[firstUntaken]['doseInfo'],
+                                        next: 'missed',
+                                      );
+                                },
+                                style: Styles.blueButtonStyle,
+                              ),
+                              SizedBox(height: 8),
+                              FilledButton(
+                                child: Text(l10n.markAsTaken),
+                                onPressed: () {
+                                  context
+                                      .read<TreatmentCubit>()
+                                      .changeDoseStatus(
+                                        dose: doses[firstUntaken]['doseInfo'],
+                                        next: 'taken',
+                                      );
+                                },
+                                style: Styles.blueButtonStyle,
                               ),
                             ],
                           ),
@@ -336,7 +326,11 @@ class _homePageState extends State<HomePage> {
               },
             ),
             SizedBox(height: 12),
-            Text(l10n.appointments, style: Styles.H2, textAlign: TextAlign.start),
+            Text(
+              l10n.appointments,
+              style: Styles.H2,
+              textAlign: TextAlign.start,
+            ),
             BlocBuilder<AppointmentCubit, Map<String, dynamic>>(
               builder: (context, state) {
                 if (state['state'] == 'loading') {

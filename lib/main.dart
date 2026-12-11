@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:heloderma/core/router/main_screen.dart';
 import 'package:heloderma/core/services/app_analytics.dart';
+import 'package:heloderma/core/services/update_notifications.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
@@ -49,6 +50,7 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     AppAnalytics.initialize();
+    await UpdateNotifications.initialize();
   }
   runApp(const MyApp());
 }
