@@ -94,17 +94,30 @@ class ConditionDB extends DBBaseTable {
     });
   }
 
+  Future<int?> findIdByTitle(String title) async {
+    final rows = await getRecords(
+      where: 'LOWER(title) = ?',
+      whereArgs: [title.toLowerCase()],
+    );
+    return rows.isEmpty ? null : rows.first['id'] as int;
+  }
+
+  Future<int> createFolder({
+    required String title,
+    String? icon,
+    DateTime? followedSince,
+  }) {
+    return insertRecord({
+      'title': title,
+      'icon': icon,
+      'followed_since': followedSince?.toIso8601String(),
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
   Future<int?> findOrCreateId(String title) async {
     final name = title.trim();
     if (name.isEmpty) return null;
-    final found = await getRecords(
-      where: 'LOWER(title) = ?',
-      whereArgs: [name.toLowerCase()],
-    );
-    if (found.isNotEmpty) return found.first['id'] as int;
-    return insertRecord({
-      'title': name,
-      'created_at': DateTime.now().toIso8601String(),
-    });
+    return await findIdByTitle(name) ?? await createFolder(title: name);
   }
 }

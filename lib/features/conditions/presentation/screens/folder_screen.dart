@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:heloderma/features/documents/presentation/screens/add_document.dart';
-import 'package:heloderma/features/documents/presentation/widgets/documents_list.dart';
-import 'package:heloderma/features/visits/presentation/screens/add_visit.dart';
-import 'package:heloderma/core/theme/styles.dart' as Styles;
-import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:intl/intl.dart';
-import 'package:heloderma/features/treatments/presentation/screens/add_treatment.dart';
-import 'package:heloderma/features/treatments/data/models/treatment.dart';
-import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
-import 'package:heloderma/features/treatments/presentation/widgets/status_circle.dart';
-import 'package:heloderma/features/visits/logic/visit_cubit.dart';
 
-import 'package:heloderma/core/constants/icons.dart';
+import '../../../../core/constants/icons.dart';
+import '../../../../core/theme/colors.dart' as HelodermaColors;
+import '../../../../core/theme/styles.dart' as Styles;
+import '../../../../l10n/app_localizations.dart';
+import '../../../documents/presentation/screens/add_document.dart';
+import '../../../documents/presentation/widgets/documents_list.dart';
+import '../../../treatments/presentation/screens/add_treatment.dart';
+import '../../../treatments/presentation/widgets/status_circle.dart';
+import '../../../visits/presentation/screens/add_visit.dart';
+import '../../data/models/conditions_models.dart';
+import '../../logic/conditions_cubit.dart';
 
-class FolderScreen extends StatefulWidget {
-  final int conditionId;
-  final String conditionName;
-  final String? conditionIcon;
-
+class FolderScreen extends StatelessWidget {
   const FolderScreen({
     super.key,
     required this.conditionId,
@@ -26,185 +22,11 @@ class FolderScreen extends StatefulWidget {
     this.conditionIcon,
   });
 
-  @override
-  State<FolderScreen> createState() => _FolderScreenState();
-}
+  final int conditionId;
+  final String conditionName;
+  final String? conditionIcon;
 
-class _FolderScreenState extends State<FolderScreen> {
-  int _selectedTab = 0;
-
-  final List<String> _labels = ['Visit', 'Document', 'Treatment'];
-
-  final List<String> _daysWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-  String _todayStatus(Treatment treatment) {
-    final statuses = treatment.today
-        .map((dose) => dose['status'] as String? ?? 'pending')
-        .toList();
-    if (statuses.isNotEmpty && statuses.every((status) => status == 'taken')) {
-      return 'taken';
-    }
-    if (statuses.contains('missed')) return 'missed';
-    return 'pending';
-  }
-
-  Widget _treatmentWidget(Treatment treatment) {
-    final today = DateUtils.dateOnly(DateTime.now());
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey[200]!, width: 2)),
-      ),
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              color: HelodermaColors.bgBlue,
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: svgIcon('assets/treatments/pill-blue.svg'),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(treatment.medication, style: Styles.H2),
-                Text(
-                  treatment.details,
-                  style: const TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (int i = 0; i < 7; i++)
-                      statusCircle(
-                        _daysWeek[DateUtils.addDaysToDate(
-                              today,
-                              i - 6,
-                            ).weekday %
-                            7],
-                        i < 6 ? treatment.history[i] : _todayStatus(treatment),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _visitWidget(Map<String, dynamic> visit) {
-    final date = DateTime.parse(visit['visited_at'] as String);
-    final doctor = visit['clinic_or_doctor'] as String? ?? '';
-    final specialty = visit['specialty'] as String? ?? '';
-    final summary = visit['summary'] as String? ?? '';
-    final subtitle = [
-      doctor,
-      specialty,
-    ].where((value) => value.isNotEmpty).join(' - ');
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(width: 2, color: Colors.grey[200]!)),
-      ),
-      padding: EdgeInsetsGeometry.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              color: HelodermaColors.bgBlue,
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(12),
-            child: Icon(
-              Icons.medical_services_outlined,
-              color: HelodermaColors.blue,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(DateFormat('MMM dd, yyyy').format(date), style: Styles.H3),
-                if (subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: HelodermaColors.darkBlue),
-                  ),
-                if (summary.isNotEmpty) Text(summary),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _getMainView(BuildContext context) {
-    if (_selectedTab == 0) {
-      return BlocBuilder<VisitCubit, Map<String, dynamic>>(
-        builder: (context, state) {
-          final status = state['state'] as String;
-          if (status == 'loading') {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (status == 'error') {
-            return Center(child: Text(state['message'] as String));
-          }
-          final visits = (state['data'] as List)
-              .cast<Map<String, dynamic>>()
-              .where((visit) => visit['condition_id'] == widget.conditionId)
-              .toList();
-          if (visits.isEmpty) {
-            return const Center(child: Text('No visits yet'));
-          }
-          return ListView.builder(
-            itemCount: visits.length,
-            itemBuilder: (context, i) => _visitWidget(visits[i]),
-          );
-        },
-      );
-    }
-    if (_selectedTab == 1) {
-      return DocumentsList(conditionId: widget.conditionId);
-    }
-    if (_selectedTab == 2) {
-      return BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
-        builder: (context, state) {
-          final status = state['state'] as String;
-          if (status == 'loading') {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (status == 'error') {
-            return Center(child: Text(state['message'] as String));
-          }
-          final treatments = (state['data'] as List)
-              .cast<Treatment>()
-              .where((treatment) => treatment.conditionId == widget.conditionId)
-              .toList();
-          if (treatments.isEmpty) {
-            return const Center(child: Text('No treatments yet'));
-          }
-          return ListView.builder(
-            itemCount: treatments.length,
-            itemBuilder: (context, i) => _treatmentWidget(treatments[i]),
-          );
-        },
-      );
-    }
-
-    return Center(child: Text('Please select a tab'));
-  }
+  static const _daysWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   @override
   Widget build(BuildContext context) {
@@ -212,132 +34,231 @@ class _FolderScreenState extends State<FolderScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                  SizedBox(width: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: HelodermaColors.bgPink,
-                      borderRadius: BorderRadius.circular(1000),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: svgIcon(
-                        widget.conditionIcon == null ||
-                                widget.conditionIcon!.isEmpty
-                            ? 'assets/conditions/heart.svg'
-                            : widget.conditionIcon!,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 16),
-                  Text(widget.conditionName, style: Styles.H1),
-                ],
-              ),
-              SizedBox(height: 16),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100]!,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    for (int i = 0; i < _labels.length; i++)
-                      i == _selectedTab
-                          ? Expanded(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _selectedTab = i;
-                                  });
-                                },
-                                style: Styles.whiteButtonStyle,
-                                child: Text(
-                                  '${_labels[i]}s',
-                                  style: TextStyle(
-                                    color: HelodermaColors.darkBlue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : Expanded(
-                              child: TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _selectedTab = i;
-                                  });
-                                },
-                                style: Styles.transparentButtonStyle,
-                                child: Text(
-                                  '${_labels[i]}s',
-                                  style: TextStyle(color: Colors.grey[800]!),
-                                ),
-                              ),
-                            ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 8),
-              Expanded(child: _getMainView(context)),
-              ElevatedButton(
-                style: Styles.blueButtonStyle,
-                onPressed: () {
-                  if (_selectedTab == 0) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: 'visit_form'),
-                        builder: (_) =>
-                            AddVisitScreen(conditionName: widget.conditionName),
-                      ),
-                    );
-                  }
-                  if (_selectedTab == 1) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: 'document_form'),
-                        builder: (_) => AddDocumentScreen(
-                          conditionName: widget.conditionName,
-                        ),
-                      ),
-                    );
-                  }
-                  if (_selectedTab == 2) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: 'treatment_form'),
-                        builder: (_) => AddTreatmentScreen(
-                          conditionName: widget.conditionName,
-                        ),
-                      ),
-                    );
-                  }
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    svgIcon('assets/ui/plus-white.svg', size: 11),
-                    Text(
-                      ' Add ${_labels[_selectedTab]}',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.all(24),
+          child: BlocBuilder<ConditionsCubit, ConditionsState>(
+            builder: (context, state) => Column(
+              children: [
+                _header(context),
+                const SizedBox(height: 16),
+                _tabs(context, state.tab),
+                const SizedBox(height: 8),
+                Expanded(child: _content(state)),
+                _addButton(context, state.tab),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+          onPressed: () => Navigator.pop(context),
+        ),
+        const SizedBox(width: 16),
+        CircleAvatar(
+          radius: 24,
+          backgroundColor: HelodermaColors.bgPink,
+          child: svgIcon(conditionIcon ?? Folder.defaultIcon),
+        ),
+        const SizedBox(width: 16),
+        Expanded(child: Text(conditionName, style: Styles.H1)),
+      ],
+    );
+  }
+
+  Widget _tabs(BuildContext context, FolderTab selected) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          for (final tab in FolderTab.values)
+            Expanded(child: _tabButton(context, tab, tab == selected)),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabButton(BuildContext context, FolderTab tab, bool selected) {
+    final l10n = AppLocalizations.of(context)!;
+    final label = switch (tab) {
+      FolderTab.visit => l10n.visitTab,
+      FolderTab.document => l10n.documentTab,
+      FolderTab.treatment => l10n.treatmentTab,
+    };
+
+    void onPressed() => context.read<ConditionsCubit>().selectTab(tab);
+
+    if (selected) {
+      return ElevatedButton(
+        onPressed: onPressed,
+        style: Styles.whiteButtonStyle,
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: HelodermaColors.darkBlue,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    return TextButton(
+      onPressed: onPressed,
+      style: Styles.transparentButtonStyle,
+      child: Text(label, style: TextStyle(color: Colors.grey[800])),
+    );
+  }
+
+  Widget _content(ConditionsState state) {
+    return switch (state.tab) {
+      FolderTab.visit => _list(state.visits, 'No visits yet', _visitTile),
+      FolderTab.document => DocumentsList(conditionId: conditionId),
+      FolderTab.treatment =>
+        _list(state.treatments, 'No treatments yet', _treatmentTile),
+    };
+  }
+
+  Widget _list<T>(
+    Section<T> section,
+    String emptyText,
+    Widget Function(T item) tile,
+  ) {
+    if (section.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (section.error != null) return Center(child: Text(section.error!));
+    if (section.items.isEmpty) return Center(child: Text(emptyText));
+
+    return ListView.builder(
+      itemCount: section.items.length,
+      itemBuilder: (_, i) => tile(section.items[i]),
+    );
+  }
+
+  Widget _row({
+    required Widget icon,
+    required List<Widget> children,
+    double radius = 24,
+    double padding = 8,
+    CrossAxisAlignment alignment = CrossAxisAlignment.center,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: padding),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(width: 2, color: Colors.grey[200]!)),
+      ),
+      child: Row(
+        crossAxisAlignment: alignment,
+        children: [
+          CircleAvatar(
+            radius: radius,
+            backgroundColor: HelodermaColors.bgBlue,
+            child: icon,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _visitTile(VisitItem visit) {
+    return _row(
+      icon: const Icon(
+        Icons.medical_services_outlined,
+        color: HelodermaColors.blue,
+      ),
+      children: [
+        Text(DateFormat('MMM dd, yyyy').format(visit.date), style: Styles.H3),
+        if (visit.subtitle.isNotEmpty)
+          Text(
+            visit.subtitle,
+            style: const TextStyle(color: HelodermaColors.darkBlue),
+          ),
+        if (visit.summary.isNotEmpty) Text(visit.summary),
+      ],
+    );
+  }
+
+  Widget _treatmentTile(TreatmentItem treatment) {
+    return _row(
+      icon: svgIcon('assets/treatments/pill-blue.svg'),
+      radius: 28,
+      padding: 16,
+      alignment: CrossAxisAlignment.start,
+      children: [
+        Text(treatment.medication, style: Styles.H2),
+        Text(treatment.details, style: const TextStyle(color: Colors.grey)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final day in treatment.week)
+              statusCircle(_daysWeek[day.weekday % 7], day.status),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _addButton(BuildContext context, FolderTab tab) {
+    final l10n = AppLocalizations.of(context)!;
+    final label = switch (tab) {
+      FolderTab.visit => l10n.addVisit,
+      FolderTab.document => l10n.addDocument,
+      FolderTab.treatment => l10n.addTreatment,
+    };
+
+    return ElevatedButton(
+      style: Styles.blueButtonStyle,
+      onPressed: () => _openForm(context, tab),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 4,
+        children: [
+          svgIcon('assets/ui/plus-white.svg', size: 11),
+          Text(label, style: const TextStyle(color: Colors.white)),
+        ],
+      ),
+    );
+  }
+
+  void _openForm(BuildContext context, FolderTab tab) {
+    final String name;
+    final Widget screen;
+
+    switch (tab) {
+      case FolderTab.visit:
+        name = 'visit_form';
+        screen = AddVisitScreen(conditionName: conditionName);
+      case FolderTab.document:
+        name = 'document_form';
+        screen = AddDocumentScreen(conditionName: conditionName);
+      case FolderTab.treatment:
+        name = 'treatment_form';
+        screen = AddTreatmentScreen(conditionName: conditionName);
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: RouteSettings(name: name),
+        builder: (_) => screen,
       ),
     );
   }
