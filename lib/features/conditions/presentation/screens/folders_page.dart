@@ -7,10 +7,6 @@ import '../../../../core/constants/icons.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
 import '../../../../core/theme/styles.dart' as Styles;
 import '../../../../l10n/app_localizations.dart';
-import '../../../appointments/logic/appointment_cubit.dart';
-import '../../../documents/logic/document_cubit.dart';
-import '../../../treatments/logic/treatment_cubit.dart';
-import '../../../visits/logic/visit_cubit.dart';
 import '../../data/models/conditions_models.dart';
 import '../../logic/conditions_cubit.dart';
 import 'folder_screen.dart';
@@ -23,18 +19,10 @@ class FoldersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ConditionsCubit(
-        appointmentCubit: context.read<AppointmentCubit>(),
-        documentCubit: context.read<DocumentCubit>(),
-        treatmentCubit: context.read<TreatmentCubit>(),
-        visitCubit: context.read<VisitCubit>(),
-      )..load(),
-      child: BlocConsumer<ConditionsCubit, ConditionsState>(
-        listenWhen: (_, state) => state.deleteResult != null,
-        listener: _showDeleteResult,
-        builder: _buildBody,
-      ),
+    return BlocConsumer<ConditionsCubit, ConditionsState>(
+      listenWhen: (_, state) => state.deleteResult != null,
+      listener: _showDeleteResult,
+      builder: _buildBody,
     );
   }
 
@@ -208,10 +196,7 @@ class FoldersPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _dashed(
-          path: _tabPath,
-          child: const SizedBox(width: 128, height: 16),
-        ),
+        _dashed(path: _tabPath, child: const SizedBox(width: 128, height: 16)),
         _dashed(
           path: _bodyPath,
           child: InkWell(
@@ -290,7 +275,7 @@ class FoldersPage extends StatelessWidget {
     await Navigator.of(context).push(
       MaterialPageRoute(
         settings: RouteSettings(name: name),
-        builder: (_) => BlocProvider.value(value: cubit, child: screen),
+        builder: (_) => screen,
       ),
     );
     if (!cubit.isClosed) await cubit.load(showLoading: false);

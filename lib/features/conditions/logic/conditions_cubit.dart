@@ -18,10 +18,7 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     required this.documentCubit,
     required this.treatmentCubit,
     required this.visitCubit,
-  }) : super(const ConditionsState()) {
-    _visitSubscription = visitCubit.stream.listen(_onVisits);
-    _treatmentSubscription = treatmentCubit.stream.listen(_onTreatments);
-  }
+  }) : super(const ConditionsState());
 
   static const icons = [
     'assets/conditions/bone.svg',
@@ -40,9 +37,6 @@ class ConditionsCubit extends Cubit<ConditionsState> {
   final _db = ConditionDB.instance;
   final _storage = FileStorageService.instance;
   final _diseaseService = DiseaseService();
-
-  late final StreamSubscription _visitSubscription;
-  late final StreamSubscription _treatmentSubscription;
 
   String name = '';
   String year = '';
@@ -64,6 +58,15 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     }
   }
 
+  Future<void> refresh() async {
+    await load(showLoading: false);
+
+    if (_openedId != null) {
+      _onVisits(visitCubit.state);
+      _onTreatments(treatmentCubit.state);
+    }
+  }
+
   Future<void> deleteFolder(int id) async {
     try {
       final paths = await _db.deleteFolderAndRecords(id);
@@ -75,7 +78,10 @@ class ConditionsCubit extends Cubit<ConditionsState> {
         treatmentCubit.load(showLoading: false),
         visitCubit.load(showLoading: false),
       ]);
+
       await load(showLoading: false);
+
+      if (_openedId == id) _openedId = null;
 
       _update(
         state.copyWith(
@@ -269,10 +275,8 @@ class ConditionsCubit extends Cubit<ConditionsState> {
   }
 
   @override
-  Future<void> close() {
-    _visitSubscription.cancel();
-    _treatmentSubscription.cancel();
+  Future<void> close() async {
     _diseaseService.close();
-    return super.close();
+    await super.close();
   }
 }

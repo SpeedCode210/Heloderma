@@ -12,6 +12,8 @@ import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'features/conditions/logic/conditions_cubit.dart';
+
 import 'features/documents/logic/document_cubit.dart';
 import 'features/visits/logic/visit_cubit.dart';
 import 'features/settings/logic/local_cubit.dart';
@@ -70,7 +72,16 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => VisitCubit(context.read<DocumentCubit>()),
         ),
+        BlocProvider(
+          create: (context) => ConditionsCubit(
+            appointmentCubit: context.read<AppointmentCubit>(),
+            documentCubit: context.read<DocumentCubit>(),
+            treatmentCubit: context.read<TreatmentCubit>(),
+            visitCubit: context.read<VisitCubit>(),
+          )..load(),
+        ),
       ],
+
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
           return MaterialApp(
