@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/features/summary/logic/summary_cubit.dart';
 
 class ShareSummaryScreen extends StatelessWidget {
   const ShareSummaryScreen({super.key});
 
   static const String _fileName = 'heloderma-summary.pdf';
-
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Coming soon')),
-    );
-  }
 
   Widget _fileCard() {
     return Container(
@@ -53,7 +49,11 @@ class ShareSummaryScreen extends StatelessWidget {
     );
   }
 
-  Widget _option({required String icon, required String title,required VoidCallback onTap}) {
+  Widget _option({
+    required String icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -79,46 +79,74 @@ class ShareSummaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const SizedBox(width: 16),
-                  Text('Share summary', style: Styles.H1),
-                ],
+      body: BlocListener<SummaryCubit, Map<String, dynamic>>(
+        listenWhen: (previous, current) => current['state'] == 'error',
+        listener: (context, state) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  state['message']?.toString() ?? 'Something went wrong.',
+                ),
+                backgroundColor: Theme.of(context).colorScheme.error,
               ),
-              const SizedBox(height: 16),
-              _fileCard(),
-              const SizedBox(height: 8),
-              _option(
-                icon: 'assets/sharing/mail.svg',
-                title: 'Email to my doctor',
-                onTap: () => _showComingSoon(context),
-              ),
-              _option(
-                icon: 'assets/sharing/whatsapp.svg',
-                title: 'Send on WhatsApp',
-                onTap: () => _showComingSoon(context),
-              ),
-              _option(
-                icon: 'assets/sharing/phone.svg',
-                title: 'Save on this phone',
-                onTap: () => _showComingSoon(context),
-              ),
-              _option(
-                icon: 'assets/sharing/share.svg',
-                title: 'Other',
-                onTap: () => _showComingSoon(context),
-              ),
-            ],
+            );
+        },
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 16),
+                    Text('Share summary', style: Styles.H1),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: context.read<SummaryCubit>().openPdf,
+                  child: _fileCard(),
+                ),
+                const SizedBox(height: 8),
+                _option(
+                  icon: 'assets/sharing/mail.svg',
+                  title: 'Email to my doctor',
+                  onTap: context.read<SummaryCubit>().emailToDoctor,
+                ),
+                _option(
+                  icon: 'assets/sharing/whatsapp.svg',
+                  title: 'Send on WhatsApp',
+                  onTap: context.read<SummaryCubit>().sendOnWhatsApp,
+                ),
+                _option(
+                  icon: 'assets/sharing/phone.svg',
+                  title: 'Save on this phone',
+                  onTap: () async {
+                    final saved = await context
+                        .read<SummaryCubit>()
+                        .saveOnPhone();
+                    if (!context.mounted || !saved) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Report saved successfully.'),
+                      ),
+                    );
+                  },
+                ),
+                _option(
+                  icon: 'assets/sharing/share.svg',
+                  title: 'Other',
+                  onTap: context.read<SummaryCubit>().shareOther,
+                ),
+              ],
+            ),
           ),
         ),
       ),

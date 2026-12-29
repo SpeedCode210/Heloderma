@@ -55,12 +55,14 @@ dependencies:
   workmanager: ^0.10.10
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
-  pdf: ^3.13.1
+  pdf: ^3.14.0
   printing: ^5.15.1
   share_plus: ^13.3.1
   firebase_analytics: ^13.1.0
   http: ^1.6.0
   open_filex: ^5.0.0
+  flutter_email_sender: 11.2.0
+  social_sender_whatsapp: 2.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

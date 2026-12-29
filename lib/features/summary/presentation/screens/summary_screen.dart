@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/features/conditions/data/models/conditions_models.dart';
+import 'package:heloderma/features/conditions/logic/conditions_cubit.dart';
+import 'package:heloderma/features/summary/logic/summary_cubit.dart';
 import 'package:heloderma/features/summary/presentation/screens/share_summary.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/constants/icons.dart';
@@ -13,22 +17,18 @@ class SummaryScreen extends StatefulWidget {
 }
 
 class _SummaryScreenState extends State<SummaryScreen> {
-  static const List<Map<String, String>> _folders = [
-    {'name': 'Hypertension', 'subtitle': '4 visits · 9 documents'},
-    {'name': 'Type 2 diabetes', 'subtitle': '6 visits · 14 documents'},
-  ];
+  final Map<int, bool> _folderChecked = {};
+  bool _treatmentsChecked = true;
+  bool get _hasSelection =>
+      _folderChecked.containsValue(true) || _treatmentsChecked;
 
-  static const int _treatmentCount = 3;
-  final List<bool> _folderChecked = List.filled(_folders.length, true);
-  bool _treatmentsChecked = false;
-  bool get _hasSelection => _folderChecked.contains(true) || _treatmentsChecked;
-
-  void _generate() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: 'share_summary'),
-        builder: (_) => const ShareSummaryScreen(),
-      ),
+  Future<void> _generate(BuildContext context) async {
+    await context.read<SummaryCubit>().generateSummary(
+      _folderChecked.entries
+          .where((entry) => entry.value)
+          .map((entry) => entry.key)
+          .toList(),
+      _treatmentsChecked,
     );
   }
 
@@ -79,93 +79,143 @@ class _SummaryScreenState extends State<SummaryScreen> {
     );
   }
 
+  Widget summaryBuilder(ConditionsState state) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+          Text('Summary for your doctor', style: Styles.H1),
+          Text(
+            'One PDF, readable anywhere',
+            style: TextStyle(color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: SvgPicture.asset(
+                      'assets/ui/summary-illustration.svg',
+                      width: 150,
+                      height: 200,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Include',
+                    style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
+                  ),
+                  const SizedBox(height: 8),
+                  for (int i = 0; i < state.folders.length; i++)
+                    _checkRow(
+                      title: state.folders[i].title,
+                      subtitle:
+                          '${state.folders[i].visitsCount} visits · ${state.folders[i].documentsCount} documents',
+                      checked: _folderChecked[state.folders[i].id] ?? true,
+                      onTap: () {
+                        setState(() {
+                          _folderChecked[state.folders[i].id] =
+                              !(_folderChecked[state.folders[i].id] ?? true);
+                        });
+                      },
+                    ),
+                  _checkRow(
+                    title: 'Current treatments',
+                    subtitle:
+                        '${state.treatments.items.length} medication${state.treatments.items.length == 1 ? '' : 's'}',
+                    checked: _treatmentsChecked,
+                    onTap: () {
+                      setState(() {
+                        _treatmentsChecked = !_treatmentsChecked;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Opacity(
+            opacity: _hasSelection ? 1 : 0.4,
+            child: ElevatedButton(
+              style: Styles.blueButtonStyle,
+              onPressed: _hasSelection ? () => _generate(context) : null,
+              child: const Text(
+                'Generate PDF',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Nothing is sent until you share it.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-                onPressed: () => Navigator.pop(context),
+      body: BlocConsumer<SummaryCubit, Map<String, dynamic>>(
+        listener: (context, state) {
+          if (state['state'] == 'error') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state['message'] ?? 'An error occurred'),
+                backgroundColor: Colors.red,
               ),
-            ),
-            Text('Summary for your doctor', style: Styles.H1),
-            Text(
-              'One PDF, readable anywhere',
-              style: TextStyle(color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: SvgPicture.asset(
-                        'assets/ui/summary-illustration.svg',
-                        width: 150,
-                        height: 200,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Include',
-                      style: Styles.H3.copyWith(
-                        color: HelodermaColors.darkBlue,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    for (int i = 0; i < _folders.length; i++)
-                      _checkRow(
-                        title: _folders[i]['name']!,
-                        subtitle: _folders[i]['subtitle']!,
-                        checked: _folderChecked[i],
-                        onTap: () {
-                          setState(() {
-                            _folderChecked[i] = !_folderChecked[i];
-                          });
-                        },
-                      ),
-                    _checkRow(
-                      title: 'Current treatments',
-                      subtitle: '$_treatmentCount medications',
-                      checked: _treatmentsChecked,
-                      onTap: () {
-                        setState(() {
-                          _treatmentsChecked = !_treatmentsChecked;
-                        });
-                      },
-                    ),
-                  ],
-                ),
+            );
+          } else if (state['state'] == 'generated') {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                settings: const RouteSettings(name: 'share_summary'),
+                builder: (_) => const ShareSummaryScreen(),
               ),
-            ),
-            const SizedBox(height: 16),
-            Opacity(
-              opacity: _hasSelection ? 1 : 0.4,
-              child: ElevatedButton(
-                style: Styles.blueButtonStyle,
-                onPressed: _hasSelection ? _generate : null,
-                child: const Text(
-                  'Generate PDF',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Nothing is sent until you share it.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey[600]),
-            ),
-          ],
-        ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state['state'] == 'generating') {
+            return const Center(child: CircularProgressIndicator());
+          } else {
+            return BlocBuilder<ConditionsCubit, ConditionsState>(
+              builder: (context, state) {
+                if (state.status == FoldersStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state.status == FoldersStatus.error) {
+                  return Center(
+                    child: Text(
+                      'Error loading conditions: ${state.loadError}',
+                      style: TextStyle(color: Colors.red[700]),
+                    ),
+                  );
+                } else {
+                  for (var folder in state.folders) {
+                    if (_folderChecked[folder.id] == null) {
+                      _folderChecked[folder.id] = true;
+                    }
+                  }
+                  return summaryBuilder(state);
+                }
+              },
+            );
+          }
+        },
       ),
     );
   }
