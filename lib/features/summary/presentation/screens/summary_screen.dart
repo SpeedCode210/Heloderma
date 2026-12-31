@@ -80,6 +80,10 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 
   Widget summaryBuilder(ConditionsState state) {
+    int treatmentsCount = 0;
+    for (final folder in state.folders) {
+      treatmentsCount += folder.treatmentsCount;
+    }
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -132,7 +136,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   _checkRow(
                     title: 'Current treatments',
                     subtitle:
-                        '${state.treatments.items.length} medication${state.treatments.items.length == 1 ? '' : 's'}',
+                        '${treatmentsCount} medication${treatmentsCount == 1 ? '' : 's'}',
                     checked: _treatmentsChecked,
                     onTap: () {
                       setState(() {

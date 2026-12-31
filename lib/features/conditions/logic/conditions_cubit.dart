@@ -18,7 +18,18 @@ class ConditionsCubit extends Cubit<ConditionsState> {
     required this.documentCubit,
     required this.treatmentCubit,
     required this.visitCubit,
-  }) : super(const ConditionsState());
+  }) : super(const ConditionsState()) {
+    _subscriptions.add(
+      visitCubit.stream.listen((source) {
+        if (_openedId != null) _onVisits(source);
+      }),
+    );
+    _subscriptions.add(
+      treatmentCubit.stream.listen((source) {
+        if (_openedId != null) _onTreatments(source);
+      }),
+    );
+  }
 
   static const icons = [
     'assets/conditions/bone.svg',
@@ -42,6 +53,8 @@ class ConditionsCubit extends Cubit<ConditionsState> {
   String year = '';
   int? _openedId;
   int _requestId = 0;
+
+  final List<StreamSubscription> _subscriptions = [];
 
   Future<void> load({bool showLoading = true}) async {
     if (showLoading) _update(state.copyWith(status: FoldersStatus.loading));
@@ -276,6 +289,9 @@ class ConditionsCubit extends Cubit<ConditionsState> {
 
   @override
   Future<void> close() async {
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
     _diseaseService.close();
     await super.close();
   }
