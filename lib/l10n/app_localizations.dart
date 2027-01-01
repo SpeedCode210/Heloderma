@@ -730,6 +730,156 @@ abstract class AppLocalizations {
   /// **'English'**
   String get english;
 
+  /// No description provided for @appointmentNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment has not been saved.'**
+  String get appointmentNotSaved;
+
+  /// No description provided for @deleteAppointmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete appointment?'**
+  String get deleteAppointmentConfirm;
+
+  /// No description provided for @attachPDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a PDF'**
+  String get attachPDF;
+
+  /// No description provided for @editAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appointment'**
+  String get editAppointment;
+
+  /// No description provided for @conditionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition (optional)'**
+  String get conditionOptional;
+
+  /// No description provided for @editTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit treatment'**
+  String get editTreatment;
+
+  /// No description provided for @deleteTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete treatment'**
+  String get deleteTreatment;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @timeExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 8:00 AM'**
+  String get timeExample;
+
+  /// No description provided for @noEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime treatment (no end date)'**
+  String get noEndDate;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @previousDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous days'**
+  String get previousDays;
+
+  /// No description provided for @selectSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectSex;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @createProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Create profile'**
+  String get createProfile;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get choosePhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth date'**
+  String get birthDate;
+
+  /// No description provided for @selectBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your birth date'**
+  String get selectBirthDate;
+
+  /// No description provided for @sexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get sexLabel;
+
+  /// No description provided for @leaveNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the end date empty for a lifetime treatment (no end date).'**
+  String get leaveNoEndDate;
+
+  /// No description provided for @treatmentEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment ended'**
+  String get treatmentEnded;
+
+  /// No description provided for @noDoseToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose today'**
+  String get noDoseToday;
+
+  /// No description provided for @noDoseTodayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose today · next: {date}'**
+  String noDoseTodayNext(String date);
+
   /// No description provided for @french.
   ///
   /// In en, this message translates to:
@@ -747,6 +897,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark as missed'**
   String get markAsMissed;
+
+  /// No description provided for @choosePdfFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF file'**
+  String get choosePdfFile;
+
+  /// No description provided for @plzEnterMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the medication name.'**
+  String get plzEnterMedication;
+
+  /// No description provided for @plzEnterDoseNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the dose as a number (in mg).'**
+  String get plzEnterDoseNumber;
+
+  /// No description provided for @plzSelectFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the treatment frequency.'**
+  String get plzSelectFrequency;
+
+  /// No description provided for @plzSelectStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a start date.'**
+  String get plzSelectStartDate;
+
+  /// No description provided for @addAtLeastOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one time.'**
+  String get addAtLeastOneTime;
+
+  /// No description provided for @endDateAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date must be after the start date.'**
+  String get endDateAfterStart;
+
+  /// No description provided for @noFolderCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no condition.'**
+  String get noFolderCondition;
+
+  /// No description provided for @deleteTreatmentQst.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete treatment?'**
+  String get deleteTreatmentQst;
+
+  /// No description provided for @deleteTreatmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This cannot be undone.'**
+  String deleteTreatmentConfirm(String name);
+
+  /// No description provided for @egEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Every day'**
+  String get egEveryDay;
+
+  /// No description provided for @selectStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select start date'**
+  String get selectStartDate;
 }
 
 class _AppLocalizationsDelegate

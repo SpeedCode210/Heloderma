@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
@@ -49,10 +50,11 @@ class CalendarPage extends StatelessWidget {
     Appointment appointment,
   ) async {
     final month = _months[appointment.date.month - 1].substring(0, 3);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete appointment?'),
+        title: Text(l10n.deleteAppointmentConfirm),
         content: Text(
           '${appointment.doctor} · $month ${appointment.date.day} · '
           '${appointment.timeLabel}',
@@ -60,7 +62,7 @@ class CalendarPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -74,9 +76,8 @@ class CalendarPage extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     if (appointment.id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This appointment has not been saved.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.appointmentNotSaved)));
       return;
     }
 
@@ -258,7 +259,11 @@ class CalendarPage extends StatelessWidget {
     );
   }
 
-  Widget _content(BuildContext context, Map<String, dynamic> state) {
+  Widget _buildContent(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, dynamic> state,
+  ) {
     final month = state['month'] as DateTime;
     final selected = state['selected'] as DateTime;
     final appointments = (state['data'] as List).cast<Appointment>();
@@ -280,7 +285,7 @@ class CalendarPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Calendar', style: Styles.H1),
+          Text(l10n.calendar, style: Styles.H1),
           Row(
             children: [
               Text(
@@ -304,14 +309,14 @@ class CalendarPage extends StatelessWidget {
           _calendarGrid(context, month, selected, appointments),
           const SizedBox(height: 24),
           Text(
-            'Upcoming',
+            l10n.upcoming,
             style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
           ),
           const SizedBox(height: 12),
           Expanded(
             child: upcoming.isEmpty
                 ? Text(
-                    'No upcoming appointments',
+                    l10n.noUpcomingAppointment,
                     style: TextStyle(color: Colors.grey[600]),
                   )
                 : ListView(
@@ -338,6 +343,11 @@ class CalendarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return _buildScaffold(context, l10n);
+  }
+
+  Widget _buildScaffold(BuildContext context, AppLocalizations l10n) {
     return BlocBuilder<AppointmentCubit, Map<String, dynamic>>(
       builder: (context, state) {
         if (state['state'] == 'loading') {
@@ -352,13 +362,13 @@ class CalendarPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => context.read<AppointmentCubit>().load(),
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
           );
         }
-        return _content(context, state);
+        return _buildContent(context, l10n, state);
       },
     );
   }

@@ -33,11 +33,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navProfile => 'الملف الشخصي';
 
   @override
-  String get noUpcomingAppointment => 'No upcoming appointments';
+  String get noUpcomingAppointment => 'لا توجد مواعيد قادمة';
 
   @override
   String nextDose(Object time) {
-    return 'الجرعة القادمة  : $time';
+    return 'الجرعة القادمة: $time';
   }
 
   @override
@@ -58,7 +58,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get oneFolderPerCondition => 'ملف واحد لكل حالة صحية';
 
   @override
-  String get noFoldersYet => 'No folders yet';
+  String get noFoldersYet => 'لا توجد ملفات بعد';
 
   @override
   String followedSince(String year) {
@@ -67,81 +67,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String unableToLoadFolders(Object error) {
-    return 'Unable to load folders: $error';
+    return 'تعذر تحميل الملفات: $error';
   }
 
   @override
   String get visitsCount => 'زيارات';
 
   @override
-  String get deleteFolderQst => 'Delete folder?';
+  String get deleteFolderQst => 'حذف الملف؟';
 
   @override
-  String get deleteFolder => 'Delete folder';
+  String get deleteFolder => 'حذف الملف';
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'حذف';
 
   @override
-  String get cancel => 'Cancel';
+  String get cancel => 'إلغاء';
 
   @override
-  String get visits => 'Visits';
+  String get visits => 'الزيارات';
 
   @override
-  String get treatments => 'Treatments';
+  String get treatments => 'العلاجات';
 
   @override
-  String get documents => 'Documents';
+  String get documents => 'الوثائق';
 
   @override
-  String get egAsthma => 'e.g. Asthma';
+  String get egAsthma => 'مثال: الربو';
 
   @override
   String eg(Object example) {
-    return 'e.g. $example';
+    return 'مثال: $example';
   }
 
   @override
-  String get plzEnterCond => 'Please enter a condition name.';
+  String get plzEnterCond => 'يرجى إدخال اسم الحالة الصحية.';
 
   @override
-  String get enterValidFollowedSinceYear =>
-      'Enter a valid followed-since year.';
+  String get enterValidFollowedSinceYear => 'يرجى إدخال سنة متابعة صحيحة.';
 
   @override
-  String get folderForConditionExists =>
-      'A folder for this condition already exists.';
+  String get folderForConditionExists => 'يوجد ملف لهذه الحالة الصحية بالفعل.';
 
   @override
   String unableSaveFldr(Object error) {
-    return 'Unable to save folder: $error';
+    return 'تعذر حفظ الملف: $error';
   }
 
   @override
-  String get savingThreePoints => 'Saving...';
+  String get savingThreePoints => 'جارٍ الحفظ...';
 
   @override
   String unavSugg(Object error) {
-    return 'Suggestions unavailable : $error';
+    return 'الاقتراحات غير متاحة: $error';
   }
 
   @override
   String deleteFolderConfirm(Object name) {
-    return 'Delete $name and all its visits, documents, treatments, and appointments? This cannot be undone.';
+    return 'حذف $name وجميع زياراته ووثائقه وعلاجاته ومواعيده؟ لا يمكن التراجع عن هذا الإجراء.';
   }
 
   @override
-  String get folderAndRecsDel => 'Folder and associated records deleted.';
+  String get folderAndRecsDel => 'تم حذف الملف والسجلات المرتبطة به.';
 
   @override
   String folderDelBut(Object failedFiles) {
-    return 'Folder deleted, but a document file could not be removed: $failedFiles';
+    return 'تم حذف الملف، ولكن تعذر حذف أحد الملفات المرفقة: $failedFiles';
   }
 
   @override
   String unableDel(Object error) {
-    return 'Unable to delete folder: $error';
+    return 'تعذر حذف الملف: $error';
   }
 
   @override
@@ -163,7 +161,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get icon => 'الأيقونة';
 
   @override
-  String get retry => 'Retry';
+  String get retry => 'إعادة المحاولة';
 
   @override
   String get saveFolder => 'حفظ الملف';
@@ -351,11 +349,127 @@ class AppLocalizationsAr extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get appointmentNotSaved => 'لم يتم حفظ هذا الموعد.';
+
+  @override
+  String get deleteAppointmentConfirm => 'حذف الموعد؟';
+
+  @override
+  String get attachPDF => 'إرفاق ملف PDF';
+
+  @override
+  String get editAppointment => 'تعديل الموعد';
+
+  @override
+  String get conditionOptional => 'الحالة الصحية (اختياري)';
+
+  @override
+  String get editTreatment => 'تعديل العلاج';
+
+  @override
+  String get deleteTreatment => 'حذف العلاج';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get timeExample => 'مثال: 8:00 ص';
+
+  @override
+  String get noEndDate => 'علاج مدى الحياة (بدون تاريخ انتهاء)';
+
+  @override
+  String get reminders => 'التذكيرات';
+
+  @override
+  String get previousDays => 'الأيام السابقة';
+
+  @override
+  String get selectSex => 'اختر';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get createProfile => 'إنشاء ملف شخصي';
+
+  @override
+  String get profilePhoto => 'صورة الملف الشخصي';
+
+  @override
+  String get choosePhoto => 'اختيار صورة';
+
+  @override
+  String get changePhoto => 'تغيير الصورة';
+
+  @override
+  String get birthDate => 'تاريخ الميلاد';
+
+  @override
+  String get selectBirthDate => 'اختر تاريخ ميلادك';
+
+  @override
+  String get sexLabel => 'الجنس';
+
+  @override
+  String get leaveNoEndDate => 'اترك تاريخ الانتهاء فارغاً لعلاج مدى الحياة.';
+
+  @override
+  String get treatmentEnded => 'انتهى العلاج';
+
+  @override
+  String get noDoseToday => 'لا توجد جرعة اليوم';
+
+  @override
+  String noDoseTodayNext(String date) {
+    return 'لا توجد جرعة اليوم · التالية: $date';
+  }
+
+  @override
   String get french => 'Français';
 
   @override
   String get arabic => 'العربية';
 
   @override
-  String get markAsMissed => 'Mark as missed';
+  String get markAsMissed => 'تسجيل كفائتة';
+
+  @override
+  String get choosePdfFile => 'اختر ملف PDF';
+
+  @override
+  String get plzEnterMedication => 'يرجى إدخال اسم الدواء.';
+
+  @override
+  String get plzEnterDoseNumber => 'يرجى إدخال الجرعة كرقم (بالملغ).';
+
+  @override
+  String get plzSelectFrequency => 'يرجى اختيار تكرار العلاج.';
+
+  @override
+  String get plzSelectStartDate => 'يرجى اختيار تاريخ البداية.';
+
+  @override
+  String get addAtLeastOneTime => 'أضف وقتاً واحداً على الأقل.';
+
+  @override
+  String get endDateAfterStart =>
+      'يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية.';
+
+  @override
+  String get noFolderCondition => 'هذا الملف لا يحتوي على حالة صحية.';
+
+  @override
+  String get deleteTreatmentQst => 'حذف العلاج؟';
+
+  @override
+  String deleteTreatmentConfirm(String name) {
+    return 'حذف $name؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get egEveryDay => 'مثال: كل يوم';
+
+  @override
+  String get selectStartDate => 'اختر تاريخ البداية';
 }

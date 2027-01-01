@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/constants/icons.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
@@ -22,7 +23,7 @@ class AddVisitScreen extends StatelessWidget {
         context.read<VisitCubit>(),
         conditionName: conditionName,
       ),
-      child: const _AddVisitView(),
+      child: _AddVisitView(),
     );
   }
 }
@@ -63,6 +64,7 @@ class _AddVisitView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<VisitFormCubit>();
 
     return Scaffold(
@@ -81,7 +83,7 @@ class _AddVisitView extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),
-                  const Text('Add Visit', style: Styles.H1),
+                  Text(l10n.addVisit, style: Styles.H1),
                 ],
               ),
               Expanded(
@@ -93,7 +95,7 @@ class _AddVisitView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           helodermaTextField(
-                            title: 'Doctor',
+                            title: l10n.doctor,
                             controller: cubit.doctorController,
                           ),
                           Row(
@@ -102,7 +104,7 @@ class _AddVisitView extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: helodermaTextField(
-                                  title: 'Specialty',
+                                  title: l10n.specialty,
                                   controller: cubit.specialtyController,
                                 ),
                               ),
@@ -116,7 +118,7 @@ class _AddVisitView extends StatelessWidget {
                                       selector: (state) => state.date,
                                       builder: (context, date) =>
                                           helodermaDateField(
-                                            title: 'Date',
+                                            title: l10n.date,
                                             date: date,
                                             onTap: () => _pickDate(context),
                                           ),
@@ -125,9 +127,8 @@ class _AddVisitView extends StatelessWidget {
                             ],
                           ),
                           helodermaTextField(
-                            title: 'Notes',
-                            hintText:
-                                'Results, advice, changes to treatment...  ',
+                            title: l10n.notes,
+                            hintText: l10n.notesHint,
                             keyboardType: TextInputType.multiline,
                             maxLines: 5,
                             controller: cubit.notesController,
@@ -135,7 +136,7 @@ class _AddVisitView extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: Text(
-                              'Attach a PDF',
+                              l10n.attachPDF,
                               textAlign: TextAlign.start,
                               style: TextStyle(
                                 fontSize: 13,
@@ -171,8 +172,8 @@ class _AddVisitView extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Save visit',
+                      : Text(
+                          l10n.saveVisit,
                           style: TextStyle(color: Colors.white),
                         ),
                 ),

@@ -351,6 +351,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get appointmentNotSaved => 'This appointment has not been saved.';
+
+  @override
+  String get deleteAppointmentConfirm => 'Delete appointment?';
+
+  @override
+  String get attachPDF => 'Attach a PDF';
+
+  @override
+  String get editAppointment => 'Edit appointment';
+
+  @override
+  String get conditionOptional => 'Condition (optional)';
+
+  @override
+  String get editTreatment => 'Edit treatment';
+
+  @override
+  String get deleteTreatment => 'Delete treatment';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get timeExample => 'e.g. 8:00 AM';
+
+  @override
+  String get noEndDate => 'Lifetime treatment (no end date)';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get previousDays => 'Previous days';
+
+  @override
+  String get selectSex => 'Select';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get createProfile => 'Create profile';
+
+  @override
+  String get profilePhoto => 'Profile photo';
+
+  @override
+  String get choosePhoto => 'Choose photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get birthDate => 'Birth date';
+
+  @override
+  String get selectBirthDate => 'Select your birth date';
+
+  @override
+  String get sexLabel => 'Sex';
+
+  @override
+  String get leaveNoEndDate =>
+      'Leave the end date empty for a lifetime treatment (no end date).';
+
+  @override
+  String get treatmentEnded => 'Treatment ended';
+
+  @override
+  String get noDoseToday => 'No dose today';
+
+  @override
+  String noDoseTodayNext(String date) {
+    return 'No dose today · next: $date';
+  }
+
+  @override
   String get french => 'Français';
 
   @override
@@ -358,4 +436,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markAsMissed => 'Mark as missed';
+
+  @override
+  String get choosePdfFile => 'Choose a PDF file';
+
+  @override
+  String get plzEnterMedication => 'Please enter the medication name.';
+
+  @override
+  String get plzEnterDoseNumber => 'Please enter the dose as a number (in mg).';
+
+  @override
+  String get plzSelectFrequency => 'Please select the treatment frequency.';
+
+  @override
+  String get plzSelectStartDate => 'Please select a start date.';
+
+  @override
+  String get addAtLeastOneTime => 'Add at least one time.';
+
+  @override
+  String get endDateAfterStart => 'The end date must be after the start date.';
+
+  @override
+  String get noFolderCondition => 'This folder has no condition.';
+
+  @override
+  String get deleteTreatmentQst => 'Delete treatment?';
+
+  @override
+  String deleteTreatmentConfirm(String name) {
+    return 'Delete $name? This cannot be undone.';
+  }
+
+  @override
+  String get egEveryDay => 'e.g. Every day';
+
+  @override
+  String get selectStartDate => 'Select start date';
 }

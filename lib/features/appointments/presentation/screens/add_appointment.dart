@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
@@ -25,6 +26,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   late TimeOfDay _selectedTime;
   int? _conditionId;
 
+  late final AppLocalizations l10n;
   late bool _remind24Hours;
   late bool _remind1Hour;
 
@@ -33,6 +35,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   @override
   void initState() {
     super.initState();
+    l10n = AppLocalizations.of(context)!;
     final a = widget.appointment;
     final now = DateTime.now();
     _doctorController = TextEditingController(text: a?.doctor ?? '');
@@ -99,9 +102,8 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 4),
-              child: Text(
-                'Condition (optional)',
-                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              child: Text(l10n.conditionOptional,
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ),
             DropdownButtonFormField<int>(
@@ -305,7 +307,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                   ),
                   const SizedBox(width: 16),
                   Text(
-                    _editing ? 'Edit appointment' : 'Add appointment',
+                    _editing ? l10n.editAppointment : l10n.addAppointment,
                     style: Styles.H1,
                   ),
                 ],
@@ -343,7 +345,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                           const SizedBox(height: 8),
 
                           _reminderRow(
-                            label: 'Remind me 24 hours before',
+                            label: l10n.remind24h,
                             value: _remind24Hours,
                             onChanged: (value) {
                               setState(() {
@@ -353,7 +355,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                           ),
 
                           _reminderRow(
-                            label: 'Remind me 1 hour before',
+                            label: l10n.remind1h,
                             value: _remind1Hour,
                             onChanged: (value) {
                               setState(() {
@@ -372,7 +374,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                 onPressed: _save,
                 style: Styles.blueButtonStyle,
                 child: Text(
-                  _editing ? 'Save changes' : 'Save appointment',
+                  _editing ? l10n.saveChanges : l10n.saveAppointment,
                   style: const TextStyle(color: Colors.white),
                 ),
               ),

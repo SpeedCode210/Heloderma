@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:heloderma/core/constants/icons.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
@@ -27,6 +28,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _heightController;
   late final TextEditingController _allergiesController;
   late final TextEditingController _emergencyContactController;
+  late final AppLocalizations l10n;
 
   DateTime? _birthDate;
   String? _sex;
@@ -43,6 +45,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
+    l10n = AppLocalizations.of(context)!;
     final profile = widget.profile;
     _nameController = TextEditingController(
       text: profile?['name'] as String? ?? '',
@@ -314,7 +317,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(width: 16),
                   Text(
-                    _editing ? 'Edit profile' : 'Create profile',
+                    _editing ? l10n.editProfile : l10n.createProfile,
                     style: Styles.H1,
                   ),
                 ],
@@ -342,8 +345,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _dropdownField(
-                                  title: 'Sex',
-                                  hint: 'Select',
+                                  title: l10n.sexLabel,
+                                  hint: l10n.selectSex,
                                   value: _sex,
                                   options: _sexes,
                                   onChanged: (value) =>
@@ -383,8 +386,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           const SizedBox(height: 16),
                           _dropdownField(
-                            title: 'Blood type',
-                            hint: 'Select your blood type',
+                            title: l10n.bloodType,
+                            hint: l10n.bloodType,
                             value: _bloodType,
                             options: _bloodTypes,
                             onChanged: (value) =>
@@ -392,7 +395,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           const SizedBox(height: 16),
                           helodermaTextField(
-                            title: 'Allergies',
+                            title: l10n.allergies,
                             hintText: 'e.g. Penicillin, peanuts',
                             keyboardType: TextInputType.multiline,
                             maxLines: 3,
@@ -400,8 +403,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           const SizedBox(height: 16),
                           helodermaTextField(
-                            title: 'Emergency contact',
-                            hintText: 'e.g. +213 555 12 34 56',
+                            title: l10n.emergencyContact,
                             keyboardType: TextInputType.phone,
                             controller: _emergencyContactController,
                           ),
@@ -425,7 +427,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                       )
                     : Text(
-                        _editing ? 'Save changes' : 'Create profile',
+                        _editing ? l10n.saveChanges : l10n.createProfile,
                         style: const TextStyle(color: Colors.white),
                       ),
               ),

@@ -1,5 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../constants/icons.dart';
 import '../services/file_storage_service.dart';
@@ -23,11 +24,12 @@ class AttachmentField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final file = attachment;
-    if (file == null) return _emptyButton();
+    if (file == null) return _emptyButton(context);
     return _fileCard(file);
   }
 
-  Widget _emptyButton() {
+  Widget _emptyButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     const double radius = 12;
     return DottedBorder(
       options: CustomPathDottedBorderOptions(
@@ -79,7 +81,7 @@ class AttachmentField extends StatelessWidget {
                 svgIcon('assets/ui/plus-gray.svg', size: 12),
               const SizedBox(width: 8),
               Text(
-                'Choose a PDF file',
+                l10n.choosePdfFile,
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontSize: 16,

@@ -127,7 +127,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String deleteFolderConfirm(Object name) {
-    return 'Supprimer $name et toutes ses visites, documents, traitements, et rendez-vous? Cette action ne peut être annulée.';
+    return 'Supprimer $name et toutes ses visites, documents, traitements et rendez-vous? Cette action ne peut être annulée.';
   }
 
   @override
@@ -136,7 +136,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String folderDelBut(Object failedFiles) {
-    return 'Dossier supprimé, mais un document n\'a pas pu l\'être: $failedFiles';
+    return 'Dossier supprimé, mais un fichier de document n\'a pas pu être supprimé: $failedFiles';
   }
 
   @override
@@ -352,6 +352,84 @@ class AppLocalizationsFr extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get appointmentNotSaved => 'Ce rendez-vous n\'a pas été enregistré.';
+
+  @override
+  String get deleteAppointmentConfirm => 'Supprimer le rendez-vous?';
+
+  @override
+  String get attachPDF => 'Joindre un PDF';
+
+  @override
+  String get editAppointment => 'Modifier le rendez-vous';
+
+  @override
+  String get conditionOptional => 'Pathologie (facultative)';
+
+  @override
+  String get editTreatment => 'Modifier le traitement';
+
+  @override
+  String get deleteTreatment => 'Supprimer le traitement';
+
+  @override
+  String get saveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get timeExample => 'ex. 8 h 00';
+
+  @override
+  String get noEndDate => 'Traitement à vie (sans date de fin)';
+
+  @override
+  String get reminders => 'Rappels';
+
+  @override
+  String get previousDays => 'Jours précédents';
+
+  @override
+  String get selectSex => 'Sélectionner';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get createProfile => 'Créer un profil';
+
+  @override
+  String get profilePhoto => 'Photo de profil';
+
+  @override
+  String get choosePhoto => 'Choisir une photo';
+
+  @override
+  String get changePhoto => 'Changer de photo';
+
+  @override
+  String get birthDate => 'Date de naissance';
+
+  @override
+  String get selectBirthDate => 'Sélectionner votre date de naissance';
+
+  @override
+  String get sexLabel => 'Sexe';
+
+  @override
+  String get leaveNoEndDate =>
+      'Laissez la date de fin vide pour un traitement à vie.';
+
+  @override
+  String get treatmentEnded => 'Traitement terminé';
+
+  @override
+  String get noDoseToday => 'Aucune prise aujourd\'hui';
+
+  @override
+  String noDoseTodayNext(String date) {
+    return 'Aucune prise aujourd\'hui · prochaine : $date';
+  }
+
+  @override
   String get french => 'Français';
 
   @override
@@ -359,4 +437,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get markAsMissed => 'Marquer comme manqué';
+
+  @override
+  String get choosePdfFile => 'Choisir un fichier PDF';
+
+  @override
+  String get plzEnterMedication => 'Merci d\'entrer le nom du médicament.';
+
+  @override
+  String get plzEnterDoseNumber =>
+      'Merci d\'entrer la dose sous forme de nombre (en mg).';
+
+  @override
+  String get plzSelectFrequency =>
+      'Merci de sélectionner la fréquence du traitement.';
+
+  @override
+  String get plzSelectStartDate => 'Merci de sélectionner une date de début.';
+
+  @override
+  String get addAtLeastOneTime => 'Ajoutez au moins un horaire.';
+
+  @override
+  String get endDateAfterStart =>
+      'La date de fin doit être postérieure à la date de début.';
+
+  @override
+  String get noFolderCondition => 'Ce dossier n\'a pas de pathologie.';
+
+  @override
+  String get deleteTreatmentQst => 'Supprimer le traitement?';
+
+  @override
+  String deleteTreatmentConfirm(String name) {
+    return 'Supprimer $name? Cette action ne peut être annulée.';
+  }
+
+  @override
+  String get egEveryDay => 'par ex. Tous les jours';
+
+  @override
+  String get selectStartDate => 'Sélectionner la date de début';
 }

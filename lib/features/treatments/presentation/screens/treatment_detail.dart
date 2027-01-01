@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../../../core/constants/icons.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
@@ -41,7 +42,8 @@ class TreatmentDetailScreen extends StatelessWidget {
     return 'pending';
   }
 
-  Widget _info(String label, String value) {
+
+  Widget _infoRow(BuildContext context, String label, String value) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -78,7 +80,10 @@ class TreatmentDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDetails(BuildContext context, Treatment treatment) {
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -107,21 +112,22 @@ class TreatmentDetailScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
-                    _info('Condition', treatment.condition),
-                    _info('Dose', '${treatment.dose} mg'),
-                    _info('Frequency', treatment.periodLabel),
-                    _info('Times', treatment.times.join(', ')),
-                    _info('Start', Treatment.formatDate(treatment.startDate)),
-                    _info(
-                      'End',
+                    _infoRow(context, l10n.condition, treatment.condition),
+                    _infoRow(context, l10n.dose, '${treatment.dose} mg'),
+                    _infoRow(context, l10n.frequency, treatment.periodLabel),
+                    _infoRow(context, l10n.times, treatment.times.join(', ')),
+                    _infoRow(context, l10n.start, Treatment.formatDate(treatment.startDate)),
+                    _infoRow(
+                      context,
+                      treatment.endDate == null ? l10n.noEndDate : l10n.end,
                       treatment.endDate == null
                           ? 'Lifetime treatment (no end date)'
                           : Treatment.formatDate(treatment.endDate!),
                     ),
-                    _info('Reminders', treatment.remind ? 'On' : 'Off'),
+                    _infoRow(context, l10n.reminders, treatment.remind ? 'On' : 'Off'),
                     const SizedBox(height: 24),
                     Text(
-                      'Previous days',
+                      l10n.previousDays,
                       style: Styles.H3.copyWith(
                         color: HelodermaColors.darkBlue,
                       ),
@@ -134,30 +140,13 @@ class TreatmentDetailScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () => _edit(context, treatment),
                 style: Styles.blueButtonStyle,
-                child: const Text(
-                  'Edit treatment',
-                  style: TextStyle(color: Colors.white),
-                ),
+                child: Text(l10n.editTreatment,
+                    style: const TextStyle(color: Colors.white)),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<TreatmentCubit, Map<String, dynamic>>(
-      builder: (context, state) {
-        final treatments =
-            (state['data'] as List?)?.cast<Treatment>() ?? <Treatment>[];
-        final current = treatments.where((item) => item.id == treatment.id);
-        return _buildDetails(
-          context,
-          current.isEmpty ? treatment : current.first,
-        );
-      },
     );
   }
 }

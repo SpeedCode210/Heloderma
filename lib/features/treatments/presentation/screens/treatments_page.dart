@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../../../core/constants/icons.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
@@ -32,7 +33,7 @@ class TreatmentsPage extends StatelessWidget {
     }
   }
 
-  Widget _sectionTitle(String text, Color color) {
+  Widget _sectionTitle(BuildContext context, String text, Color color) {
     return Text(
       text,
       style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.bold),
@@ -40,13 +41,14 @@ class TreatmentsPage extends StatelessWidget {
   }
 
   Widget _dosesRow(BuildContext context, Treatment treatment) {
+    final l10n = AppLocalizations.of(context)!;
     final today = DateTime.now();
     if (!treatment.isDueOn(today)) {
       final next = treatment.nextDueAfter(today);
       return Text(
         next == null
-            ? 'Treatment ended'
-            : 'No dose today · next: ${Treatment.formatDate(next)}',
+            ? l10n.treatmentEnded
+            : l10n.noDoseTodayNext(Treatment.formatDate(next)),
         style: TextStyle(fontSize: 12, color: Colors.grey[600]),
       );
     }
@@ -151,10 +153,7 @@ class TreatmentsPage extends StatelessWidget {
               children: [
                 for (int g = 0; g < conditions.length; g++) ...[
                   if (g > 0) const SizedBox(height: 16),
-                  _sectionTitle(
-                    conditions[g],
-                    g.isEven ? HelodermaColors.darkPink : HelodermaColors.blue,
-                  ),
+                  _sectionTitle(context, conditions[g], g.isEven ? HelodermaColors.darkPink : HelodermaColors.blue),
                   for (int i = 0; i < groups[conditions[g]]!.length; i++) ...[
                     if (g > 0 || i > 0) Divider(color: Colors.grey[300]),
                     _treatmentWidget(

@@ -9,6 +9,7 @@ import '../../../../core/theme/styles.dart' as Styles;
 import '../../data/models/treatment.dart';
 import '../../logic/medication_search_cubit.dart';
 import '../../logic/treatment_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
   final Treatment? treatment;
@@ -113,19 +114,20 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     final medication = _medicationController.text.trim();
     final dose = _doseController.text.trim();
 
+    final l10n = AppLocalizations.of(context)!;
     String? error;
     if (medication.isEmpty) {
-      error = 'Please enter the medication name.';
+      error = l10n.plzEnterMedication;
     } else if (double.tryParse(dose) == null) {
-      error = 'Please enter the dose as a number (in mg).';
+      error = l10n.plzEnterDoseNumber;
     } else if (_periodDays == null) {
-      error = 'Please select the treatment frequency.';
+      error = l10n.plzSelectFrequency;
     } else if (_startDate == null) {
-      error = 'Please select a start date.';
+      error = l10n.plzSelectStartDate;
     } else if (_times.isEmpty) {
-      error = 'Add at least one time.';
+      error = l10n.addAtLeastOneTime;
     } else if (_endDate != null && _endDate!.isBefore(_startDate!)) {
-      error = 'The end date must be after the start date.';
+      error = l10n.endDateAfterStart;
     }
 
     if (error != null) {
@@ -137,7 +139,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     final condition = widget.conditionName.trim();
     if (condition.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This folder has no condition.')),
+        SnackBar(content: Text(l10n.noFolderCondition)),
       );
       return;
     }
@@ -181,21 +183,22 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   Future<void> _deleteTreatment() async {
     final treatment = widget.treatment!;
     final treatmentId = treatment.id!;
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete treatment?'),
-        content: Text('Delete ${treatment.medication}? This cannot be undone.'),
+        title: Text(l10n.deleteTreatmentQst),
+        content: Text(l10n.deleteTreatmentConfirm(treatment.medication)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
-              'Delete',
+              l10n.delete,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
@@ -217,12 +220,13 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Widget _medicationAutocompleteField() {
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<MedicationSearchCubit, MedicationSearchState>(
       builder: (context, state) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _label('Medication'),
+            _label(l10n.medication),
             RawAutocomplete<String>(
               textEditingController: _medicationController,
               focusNode: _medicationFocusNode,
@@ -234,7 +238,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                       focusNode: focusNode,
                       onFieldSubmitted: (_) => onFieldSubmitted(),
                       decoration: _decoration(
-                        hintText: 'e.g. Metformin',
+                        hintText: l10n.eg('Metformin'),
                         suffixIcon: state.isLoading
                             ? const Padding(
                                 padding: EdgeInsets.all(12),
@@ -283,7 +287,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 6),
                 child: Text(
-                  'Suggestions unavailable: ${state.error}',
+                  l10n.unavSugg('${state.error}'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontSize: 12,
@@ -326,6 +330,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Widget _addChip() {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: _addTime,
@@ -342,7 +347,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
             svgIcon('assets/ui/plus-gray.svg', size: 10),
             const SizedBox(width: 6),
             Text(
-              'Add',
+              l10n.add,
               style: TextStyle(color: HelodermaColors.darkBlue, fontSize: 12),
             ),
           ],
@@ -382,32 +387,34 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Widget _doseField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Dose'),
+        _label(l10n.dose),
         TextFormField(
           controller: _doseController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
           ],
-          decoration: _decoration(hintText: 'e.g. 850', suffixText: 'mg'),
+          decoration: _decoration(hintText: l10n.eg('850'), suffixText: 'mg'),
         ),
       ],
     );
   }
 
   Widget _frequencyField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Frequency'),
+        _label(l10n.frequency),
         DropdownButtonFormField<int>(
           initialValue: _periodDays,
           isExpanded: true,
           decoration: _decoration(),
-          hint: const Text('e.g. Every day'),
+          hint: Text(l10n.egEveryDay),
           items: [
             for (final e in Treatment.periods.entries)
               DropdownMenuItem(
@@ -458,6 +465,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
   }
 
   Widget _reminderRow() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
@@ -467,7 +475,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
         children: [
           Expanded(
             child: Text(
-              'Remind me at each time',
+              l10n.remindAtEachTime,
               style: TextStyle(color: HelodermaColors.darkBlue, fontSize: 14),
             ),
           ),
@@ -502,6 +510,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n  = AppLocalizations.of(context)!;
     return BlocProvider.value(
       value: _medicationSearchCubit,
       child: Scaffold(
@@ -520,7 +529,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                     ),
                     const SizedBox(width: 16),
                     Text(
-                      _editing ? 'Edit treatment' : 'Add treatment',
+                      _editing ? l10n.editTreatment : l10n.addTreatment,
                       style: Styles.H1,
                     ),
                   ],
@@ -546,19 +555,19 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _label('Times', bottom: 8),
+                                _label(l10n.times, bottom: 8),
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 8,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     if (_times.isEmpty)
-                                      const Padding(
+                                      Padding(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 6,
                                         ),
                                         child: Text(
-                                          'e.g. 8:00 AM',
+                                          l10n.timeExample,
                                           style: TextStyle(
                                             color: Colors.grey,
                                             fontSize: 12,
@@ -577,18 +586,18 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                               children: [
                                 Expanded(
                                   child: _dateField(
-                                    title: 'Start',
+                                    title: l10n.start,
                                     date: _startDate,
-                                    hintText: 'Select start date',
+                                    hintText: l10n.selectStartDate,
                                     onTap: () => _pickDate(isStart: true),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: _dateField(
-                                    title: 'End',
+                                    title: l10n.end,
                                     date: _endDate,
-                                    hintText: 'Ongoing',
+                                    hintText: l10n.ongoing,
                                     onTap: () => _pickDate(isStart: false),
                                     onClear: () =>
                                         setState(() => _endDate = null),
@@ -599,7 +608,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                             Padding(
                               padding: const EdgeInsets.only(left: 8, top: 6),
                               child: Text(
-                                'Leave the end date empty for a lifetime treatment (no end date).',
+                                l10n.leaveNoEndDate,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.grey.shade600,
@@ -618,7 +627,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                   onPressed: _save,
                   style: Styles.blueButtonStyle,
                   child: Text(
-                    _editing ? 'Save changes' : 'Save treatment',
+                    _editing ? l10n.saveChanges : l10n.saveTreatment,
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
@@ -627,7 +636,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                   TextButton(
                     onPressed: _deleteTreatment,
                     child: Text(
-                      'Delete treatment',
+                      l10n.deleteTreatment,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
