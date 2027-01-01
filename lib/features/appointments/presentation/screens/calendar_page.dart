@@ -332,7 +332,7 @@ class CalendarPage extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => _addAppointment(context),
               icon: svgIcon('assets/ui/plus-white.svg', size: 11),
-              label: const Text('Add appointment'),
+              label: Text(l10n.addAppointment),
               style: Styles.blueButtonStyle,
             ),
           ),

@@ -474,4 +474,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectStartDate => 'Select start date';
+
+  @override
+  String get periodEveryDay => 'Every day';
+
+  @override
+  String get periodEvery2Days => 'Every 2 days';
+
+  @override
+  String get periodEvery3Days => 'Every 3 days';
+
+  @override
+  String get periodOnceAWeek => 'Once a week';
+
+  @override
+  String get periodEvery2Weeks => 'Every 2 weeks';
+
+  @override
+  String get periodOnceAMonth => 'Once a month';
+
+  @override
+  String get plzEnterDoctor => 'Please enter the doctor name.';
+
+  @override
+  String unableLoadConditions(Object error) {
+    return 'Unable to load conditions: $error';
+  }
+
+  @override
+  String get noConditionFolders => 'No condition folders';
+
+  @override
+  String get selectCondition => 'Select a condition';
+
+  @override
+  String unableChoosePhoto(Object error) {
+    return 'Unable to choose the photo: $error';
+  }
+
+  @override
+  String get plzEnterName => 'Please enter your name.';
+
+  @override
+  String get plzEnterValidWeight => 'Please enter a valid weight.';
+
+  @override
+  String get plzEnterValidHeight => 'Please enter a valid height.';
+
+  @override
+  String unableSaveProfile(Object error) {
+    return 'Unable to save the profile: $error';
+  }
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get weightKg => 'Weight (kg)';
+
+  @override
+  String get heightCm => 'Height (cm)';
+
+  @override
+  String get sexFemale => 'Female';
+
+  @override
+  String get sexMale => 'Male';
+
+  @override
+  String get updatePersonalInfo => 'Update your personal information';
+
+  @override
+  String get allergiesHint => 'e.g. Penicillin, peanuts';
+
+  @override
+  String visitsDocsCount(int visits, int documents) {
+    return '$visits visits · $documents documents';
+  }
+
+  @override
+  String medicationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medications',
+      one: '1 medication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genericError => 'An error occurred';
+
+  @override
+  String errorLoadingConditions(Object error) {
+    return 'Error loading conditions: $error';
+  }
+
+  @override
+  String pagesSize(int pages, String size) {
+    return '$pages pages · $size';
+  }
+
+  @override
+  String get somethingWentWrong => 'Something went wrong.';
+
+  @override
+  String get reportSaved => 'Report saved successfully.';
 }

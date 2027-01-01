@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:heloderma/features/conditions/data/models/conditions_models.dart';
 import 'package:heloderma/features/conditions/logic/conditions_cubit.dart';
 import 'package:heloderma/features/summary/logic/summary_cubit.dart';
@@ -80,6 +81,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 
   Widget summaryBuilder(ConditionsState state) {
+    final l10n = AppLocalizations.of(context)!;
     int treatmentsCount = 0;
     for (final folder in state.folders) {
       treatmentsCount += folder.treatmentsCount;
@@ -96,9 +98,9 @@ class _SummaryScreenState extends State<SummaryScreen> {
               onPressed: () => Navigator.pop(context),
             ),
           ),
-          Text('Summary for your doctor', style: Styles.H1),
+          Text(l10n.summaryTitle, style: Styles.H1),
           Text(
-            'One PDF, readable anywhere',
+            l10n.summaryHeaderSub,
             style: TextStyle(color: Colors.grey[600]),
           ),
           const SizedBox(height: 16),
@@ -116,15 +118,17 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Include',
+                    l10n.include,
                     style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
                   ),
                   const SizedBox(height: 8),
                   for (int i = 0; i < state.folders.length; i++)
                     _checkRow(
                       title: state.folders[i].title,
-                      subtitle:
-                          '${state.folders[i].visitsCount} visits · ${state.folders[i].documentsCount} documents',
+                      subtitle: l10n.visitsDocsCount(
+                        state.folders[i].visitsCount,
+                        state.folders[i].documentsCount,
+                      ),
                       checked: _folderChecked[state.folders[i].id] ?? true,
                       onTap: () {
                         setState(() {
@@ -134,9 +138,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       },
                     ),
                   _checkRow(
-                    title: 'Current treatments',
-                    subtitle:
-                        '${treatmentsCount} medication${treatmentsCount == 1 ? '' : 's'}',
+                    title: l10n.currentTreatments,
+                    subtitle: l10n.medicationsCount(treatmentsCount),
                     checked: _treatmentsChecked,
                     onTap: () {
                       setState(() {
@@ -154,15 +157,15 @@ class _SummaryScreenState extends State<SummaryScreen> {
             child: ElevatedButton(
               style: Styles.blueButtonStyle,
               onPressed: _hasSelection ? () => _generate(context) : null,
-              child: const Text(
-                'Generate PDF',
-                style: TextStyle(color: Colors.white),
+              child: Text(
+                l10n.generatePdf,
+                style: const TextStyle(color: Colors.white),
               ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Nothing is sent until you share it.',
+            l10n.nothingSentNote,
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey[600]),
           ),
@@ -173,6 +176,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.white,
       body: BlocConsumer<SummaryCubit, Map<String, dynamic>>(
@@ -180,7 +184,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           if (state['state'] == 'error') {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state['message'] ?? 'An error occurred'),
+                content: Text(state['message'] ?? l10n.genericError),
                 backgroundColor: Colors.red,
               ),
             );
@@ -204,7 +208,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 } else if (state.status == FoldersStatus.error) {
                   return Center(
                     child: Text(
-                      'Error loading conditions: ${state.loadError}',
+                      l10n.errorLoadingConditions('${state.loadError}'),
                       style: TextStyle(color: Colors.red[700]),
                     ),
                   );

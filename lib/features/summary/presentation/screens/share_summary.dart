@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
 import 'package:heloderma/features/summary/logic/summary_cubit.dart';
@@ -11,7 +12,7 @@ class ShareSummaryScreen extends StatelessWidget {
 
   static const String _fileName = 'heloderma-summary.pdf';
 
-  Widget _fileCard() {
+  Widget _fileCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -38,7 +39,7 @@ class ShareSummaryScreen extends StatelessWidget {
                   style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
                 ),
                 Text(
-                  '2 pages · 184 KB',
+                  l10n.pagesSize(2, '184 KB'),
                   style: TextStyle(color: Colors.grey[600]),
                 ),
               ],
@@ -77,6 +78,7 @@ class ShareSummaryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.white,
       body: BlocListener<SummaryCubit, Map<String, dynamic>>(
@@ -87,7 +89,7 @@ class ShareSummaryScreen extends StatelessWidget {
             ..showSnackBar(
               SnackBar(
                 content: Text(
-                  state['message']?.toString() ?? 'Something went wrong.',
+                  state['message']?.toString() ?? l10n.somethingWentWrong,
                 ),
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
@@ -106,43 +108,41 @@ class ShareSummaryScreen extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 16),
-                    Text('Share summary', style: Styles.H1),
+                    Text(l10n.shareSummary, style: Styles.H1),
                   ],
                 ),
                 const SizedBox(height: 16),
                 GestureDetector(
                   onTap: context.read<SummaryCubit>().openPdf,
-                  child: _fileCard(),
+                  child: _fileCard(l10n),
                 ),
                 const SizedBox(height: 8),
                 _option(
                   icon: 'assets/sharing/mail.svg',
-                  title: 'Email to my doctor',
+                  title: l10n.emailDoctor,
                   onTap: context.read<SummaryCubit>().emailToDoctor,
                 ),
                 _option(
                   icon: 'assets/sharing/whatsapp.svg',
-                  title: 'Send on WhatsApp',
+                  title: l10n.sendWhatsapp,
                   onTap: context.read<SummaryCubit>().sendOnWhatsApp,
                 ),
                 _option(
                   icon: 'assets/sharing/phone.svg',
-                  title: 'Save on this phone',
+                  title: l10n.saveOnPhone,
                   onTap: () async {
                     final saved = await context
                         .read<SummaryCubit>()
                         .saveOnPhone();
                     if (!context.mounted || !saved) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Report saved successfully.'),
-                      ),
+                      SnackBar(content: Text(l10n.reportSaved)),
                     );
                   },
                 ),
                 _option(
                   icon: 'assets/sharing/share.svg',
-                  title: 'Other',
+                  title: l10n.other,
                   onTap: context.read<SummaryCubit>().shareOther,
                 ),
               ],

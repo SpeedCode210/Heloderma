@@ -969,6 +969,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select start date'**
   String get selectStartDate;
+
+  /// No description provided for @periodEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get periodEveryDay;
+
+  /// No description provided for @periodEvery2Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 days'**
+  String get periodEvery2Days;
+
+  /// No description provided for @periodEvery3Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 days'**
+  String get periodEvery3Days;
+
+  /// No description provided for @periodOnceAWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a week'**
+  String get periodOnceAWeek;
+
+  /// No description provided for @periodEvery2Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get periodEvery2Weeks;
+
+  /// No description provided for @periodOnceAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a month'**
+  String get periodOnceAMonth;
+
+  /// No description provided for @plzEnterDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the doctor name.'**
+  String get plzEnterDoctor;
+
+  /// No description provided for @unableLoadConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load conditions: {error}'**
+  String unableLoadConditions(Object error);
+
+  /// No description provided for @noConditionFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'No condition folders'**
+  String get noConditionFolders;
+
+  /// No description provided for @selectCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a condition'**
+  String get selectCondition;
+
+  /// No description provided for @unableChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to choose the photo: {error}'**
+  String unableChoosePhoto(Object error);
+
+  /// No description provided for @plzEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name.'**
+  String get plzEnterName;
+
+  /// No description provided for @plzEnterValidWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid weight.'**
+  String get plzEnterValidWeight;
+
+  /// No description provided for @plzEnterValidHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid height.'**
+  String get plzEnterValidHeight;
+
+  /// No description provided for @unableSaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the profile: {error}'**
+  String unableSaveProfile(Object error);
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @weightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get weightKg;
+
+  /// No description provided for @heightCm.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightCm;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get sexFemale;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get sexMale;
+
+  /// No description provided for @updatePersonalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your personal information'**
+  String get updatePersonalInfo;
+
+  /// No description provided for @allergiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Penicillin, peanuts'**
+  String get allergiesHint;
+
+  /// No description provided for @visitsDocsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{visits} visits · {documents} documents'**
+  String visitsDocsCount(int visits, int documents);
+
+  /// No description provided for @medicationsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medication} other{{count} medications}}'**
+  String medicationsCount(int count);
+
+  /// No description provided for @genericError.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred'**
+  String get genericError;
+
+  /// No description provided for @errorLoadingConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading conditions: {error}'**
+  String errorLoadingConditions(Object error);
+
+  /// No description provided for @pagesSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} pages · {size}'**
+  String pagesSize(int pages, String size);
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @reportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Report saved successfully.'**
+  String get reportSaved;
 }
 
 class _AppLocalizationsDelegate

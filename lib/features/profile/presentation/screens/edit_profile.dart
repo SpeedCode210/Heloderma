@@ -28,7 +28,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _heightController;
   late final TextEditingController _allergiesController;
   late final TextEditingController _emergencyContactController;
-  late final AppLocalizations l10n;
 
   DateTime? _birthDate;
   String? _sex;
@@ -45,7 +44,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    l10n = AppLocalizations.of(context)!;
     final profile = widget.profile;
     _nameController = TextEditingController(
       text: profile?['name'] as String? ?? '',
@@ -135,7 +133,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to choose the photo: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.unableChoosePhoto('$e'))),
         );
       }
     } finally {
@@ -156,13 +154,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final weight = weightText.isEmpty ? null : _parsePositiveNumber(weightText);
     final height = heightText.isEmpty ? null : _parsePositiveNumber(heightText);
 
+    final l10n = AppLocalizations.of(context)!;
     String? error;
     if (name.isEmpty) {
-      error = 'Please enter your name.';
+      error = l10n.plzEnterName;
     } else if (weightText.isNotEmpty && weight == null) {
-      error = 'Please enter a valid weight.';
+      error = l10n.plzEnterValidWeight;
     } else if (heightText.isNotEmpty && height == null) {
-      error = 'Please enter a valid height.';
+      error = l10n.plzEnterValidHeight;
     }
 
     if (error != null) {
@@ -192,7 +191,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to save the profile: $e')),
+          SnackBar(content: Text(l10n.unableSaveProfile('$e'))),
         );
       }
     } finally {
@@ -201,10 +200,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _avatarField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Profile photo'),
+        _label(l10n.profilePhoto),
         Row(
           children: [
             ProfileAvatar(avatarPath: _avatarPath, name: _nameController.text),
@@ -219,7 +219,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     )
                   : const Icon(Icons.photo_library_outlined, size: 18),
               label: Text(
-                _avatarPath == null ? 'Choose photo' : 'Change photo',
+                _avatarPath == null ? l10n.choosePhoto : l10n.changePhoto,
               ),
             ),
             if (_avatarPath != null)
@@ -234,10 +234,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _birthDateField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Birth date'),
+        _label(l10n.birthDate),
         TextFormField(
           key: ValueKey(_birthDate),
           initialValue: _birthDate == null
@@ -246,7 +247,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           readOnly: true,
           onTap: _pickBirthDate,
           decoration: _decoration(
-            hintText: 'Select your birth date',
+            hintText: l10n.selectBirthDate,
             suffixIcon: _birthDate == null
                 ? null
                 : IconButton(
@@ -269,6 +270,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required String? value,
     required List<String> options,
     required ValueChanged<String?> onChanged,
+    String Function(String option)? labelOf,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,7 +283,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           hint: Text(hint),
           items: [
             for (final option in options)
-              DropdownMenuItem(value: option, child: Text(option)),
+              DropdownMenuItem(
+                value: option,
+                child: Text(labelOf?.call(option) ?? option),
+              ),
           ],
           onChanged: onChanged,
         ),
@@ -301,6 +306,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -332,8 +338,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _avatarField(),
                           const SizedBox(height: 16),
                           helodermaTextField(
-                            title: 'Name',
-                            hintText: 'e.g. Karim Benali',
+                            title: l10n.nameLabel,
+                            hintText: l10n.eg('Karim Benali'),
                             controller: _nameController,
                             onChanged: (_) => setState(() {}),
                           ),
@@ -349,6 +355,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   hint: l10n.selectSex,
                                   value: _sex,
                                   options: _sexes,
+                                  labelOf: (v) =>
+                                      v == 'Male' ? l10n.sexMale : l10n.sexFemale,
                                   onChanged: (value) =>
                                       setState(() => _sex = value),
                                 ),
@@ -361,8 +369,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             children: [
                               Expanded(
                                 child: helodermaTextField(
-                                  title: 'Weight (kg)',
-                                  hintText: 'e.g. 76',
+                                  title: l10n.weightKg,
+                                  hintText: l10n.eg('76'),
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
                                         decimal: true,
@@ -373,8 +381,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: helodermaTextField(
-                                  title: 'Height (cm)',
-                                  hintText: 'e.g. 178',
+                                  title: l10n.heightCm,
+                                  hintText: l10n.eg('178'),
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
                                         decimal: true,
@@ -396,7 +404,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           const SizedBox(height: 16),
                           helodermaTextField(
                             title: l10n.allergies,
-                            hintText: 'e.g. Penicillin, peanuts',
+                            hintText: l10n.allergiesHint,
                             keyboardType: TextInputType.multiline,
                             maxLines: 3,
                             controller: _allergiesController,

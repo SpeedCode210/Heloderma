@@ -478,4 +478,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selectStartDate => 'Sélectionner la date de début';
+
+  @override
+  String get periodEveryDay => 'Tous les jours';
+
+  @override
+  String get periodEvery2Days => 'Tous les 2 jours';
+
+  @override
+  String get periodEvery3Days => 'Tous les 3 jours';
+
+  @override
+  String get periodOnceAWeek => 'Une fois par semaine';
+
+  @override
+  String get periodEvery2Weeks => 'Toutes les 2 semaines';
+
+  @override
+  String get periodOnceAMonth => 'Une fois par mois';
+
+  @override
+  String get plzEnterDoctor => 'Merci d\'entrer le nom du médecin.';
+
+  @override
+  String unableLoadConditions(Object error) {
+    return 'Impossible de charger les pathologies: $error';
+  }
+
+  @override
+  String get noConditionFolders => 'Aucun dossier de pathologie';
+
+  @override
+  String get selectCondition => 'Sélectionner une pathologie';
+
+  @override
+  String unableChoosePhoto(Object error) {
+    return 'Impossible de choisir la photo: $error';
+  }
+
+  @override
+  String get plzEnterName => 'Merci d\'entrer votre nom.';
+
+  @override
+  String get plzEnterValidWeight => 'Merci d\'entrer un poids valide.';
+
+  @override
+  String get plzEnterValidHeight => 'Merci d\'entrer une taille valide.';
+
+  @override
+  String unableSaveProfile(Object error) {
+    return 'Impossible d\'enregistrer le profil: $error';
+  }
+
+  @override
+  String get nameLabel => 'Nom';
+
+  @override
+  String get weightKg => 'Poids (kg)';
+
+  @override
+  String get heightCm => 'Taille (cm)';
+
+  @override
+  String get sexFemale => 'Femme';
+
+  @override
+  String get sexMale => 'Homme';
+
+  @override
+  String get updatePersonalInfo =>
+      'Mettre à jour vos informations personnelles';
+
+  @override
+  String get allergiesHint => 'par ex. Pénicilline, arachides';
+
+  @override
+  String visitsDocsCount(int visits, int documents) {
+    return '$visits visites · $documents documents';
+  }
+
+  @override
+  String medicationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médicaments',
+      one: '1 médicament',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genericError => 'Une erreur est survenue.';
+
+  @override
+  String errorLoadingConditions(Object error) {
+    return 'Erreur lors du chargement des pathologies: $error';
+  }
+
+  @override
+  String pagesSize(int pages, String size) {
+    return '$pages pages · $size';
+  }
+
+  @override
+  String get somethingWentWrong => 'Une erreur est survenue.';
+
+  @override
+  String get reportSaved => 'Rapport enregistré avec succès.';
 }

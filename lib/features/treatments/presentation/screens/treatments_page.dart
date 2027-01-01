@@ -81,6 +81,7 @@ class TreatmentsPage extends StatelessWidget {
     Color bg,
     Color iconColor,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
@@ -113,7 +114,7 @@ class TreatmentsPage extends StatelessWidget {
                           children: [
                             Text(treatment.medication, style: Styles.H2),
                             Text(
-                              treatment.details,
+                              '${treatment.dose} mg · ${Treatment.periodLabelOf(l10n, treatment.periodDays)} · ${treatment.times.join(', ')}',
                               style: const TextStyle(color: Colors.grey),
                             ),
                           ],
@@ -134,6 +135,7 @@ class TreatmentsPage extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, List<Treatment> treatments) {
+    final l10n = AppLocalizations.of(context)!;
     final groups = <String, List<Treatment>>{};
     for (final treatment in treatments) {
       groups.putIfAbsent(treatment.condition, () => []).add(treatment);
@@ -143,8 +145,8 @@ class TreatmentsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Treatments', style: Styles.H1),
-        const Text('Reminders by condition'),
+        Text(l10n.treatments, style: Styles.H1),
+        Text(l10n.remindersByCondition),
         const SizedBox(height: 16),
         Expanded(
           child: SingleChildScrollView(

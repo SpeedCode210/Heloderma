@@ -419,7 +419,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
             for (final e in Treatment.periods.entries)
               DropdownMenuItem(
                 value: e.key,
-                child: Text(e.value, overflow: TextOverflow.ellipsis),
+                child: Text(Treatment.periodLabelOf(l10n, e.key), overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: (v) {

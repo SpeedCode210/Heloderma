@@ -26,7 +26,6 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   late TimeOfDay _selectedTime;
   int? _conditionId;
 
-  late final AppLocalizations l10n;
   late bool _remind24Hours;
   late bool _remind1Hour;
 
@@ -35,7 +34,6 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   @override
   void initState() {
     super.initState();
-    l10n = AppLocalizations.of(context)!;
     final a = widget.appointment;
     final now = DateTime.now();
     _doctorController = TextEditingController(text: a?.doctor ?? '');
@@ -54,7 +52,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
     final doctor = _doctorController.text.trim();
     if (doctor.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the doctor name.')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.plzEnterDoctor)),
       );
       return;
     }
@@ -85,12 +83,13 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
     }
   }
 
-  Widget _conditionField() {
+  Widget _conditionField(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _conditionsFuture,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Text('Unable to load conditions: ${snapshot.error}');
+          return Text(l10n.unableLoadConditions('${snapshot.error}'));
         }
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
@@ -102,16 +101,17 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 4),
-              child: Text(l10n.conditionOptional,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              child: Text(
+                l10n.conditionOptional,
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ),
             DropdownButtonFormField<int>(
               initialValue: _conditionId,
               decoration: InputDecoration(
                 hintText: conditions.isEmpty
-                    ? 'No condition folders'
-                    : 'Select a condition',
+                    ? l10n.noConditionFolders
+                    : l10n.selectCondition,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -193,13 +193,14 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   }
 
   Widget _dateField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text(
-            'Date',
+            l10n.date,
             style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
         ),
@@ -221,13 +222,14 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
   }
 
   Widget _timeField() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text(
-            'Time',
+            l10n.time,
             style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
         ),
@@ -291,6 +293,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -321,13 +324,13 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           helodermaTextField(
-                            title: 'Doctor',
+                            title: l10n.doctor,
                             controller: _doctorController,
                           ),
                           const SizedBox(height: 16),
 
                           helodermaTextField(
-                            title: 'Place',
+                            title: l10n.place,
                             controller: _placeController,
                           ),
                           const SizedBox(height: 16),
@@ -341,7 +344,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          _conditionField(),
+                          _conditionField(context),
                           const SizedBox(height: 8),
 
                           _reminderRow(

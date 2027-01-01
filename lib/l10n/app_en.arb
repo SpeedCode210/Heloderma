@@ -165,5 +165,43 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "egEveryDay": "e.g. Every day",
-  "selectStartDate": "Select start date"
+  "selectStartDate": "Select start date",
+  "periodEveryDay": "Every day",
+  "periodEvery2Days": "Every 2 days",
+  "periodEvery3Days": "Every 3 days",
+  "periodOnceAWeek": "Once a week",
+  "periodEvery2Weeks": "Every 2 weeks",
+  "periodOnceAMonth": "Once a month",
+  "plzEnterDoctor": "Please enter the doctor name.",
+  "unableLoadConditions": "Unable to load conditions: {error}",
+  "noConditionFolders": "No condition folders",
+  "selectCondition": "Select a condition",
+  "unableChoosePhoto": "Unable to choose the photo: {error}",
+  "plzEnterName": "Please enter your name.",
+  "plzEnterValidWeight": "Please enter a valid weight.",
+  "plzEnterValidHeight": "Please enter a valid height.",
+  "unableSaveProfile": "Unable to save the profile: {error}",
+  "nameLabel": "Name",
+  "weightKg": "Weight (kg)",
+  "heightCm": "Height (cm)",
+  "sexFemale": "Female",
+  "sexMale": "Male",
+  "updatePersonalInfo": "Update your personal information",
+  "allergiesHint": "e.g. Penicillin, peanuts",
+  "visitsDocsCount": "{visits} visits · {documents} documents",
+  "@visitsDocsCount": {
+    "placeholders": { "visits": { "type": "int" }, "documents": { "type": "int" } }
+  },
+  "medicationsCount": "{count, plural, =1{1 medication} other{{count} medications}}",
+  "@medicationsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "genericError": "An error occurred",
+  "errorLoadingConditions": "Error loading conditions: {error}",
+  "pagesSize": "{pages} pages · {size}",
+  "@pagesSize": {
+    "placeholders": { "pages": { "type": "int" }, "size": { "type": "String" } }
+  },
+  "somethingWentWrong": "Something went wrong.",
+  "reportSaved": "Report saved successfully."
 }

@@ -79,12 +79,14 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _identity(BuildContext context, Map<String, dynamic> profile) {
+    final l10n = AppLocalizations.of(context)!;
     final name = profile['name'] as String? ?? '';
     final sex = profile['sex'] as String?;
     final age = _age(profile['birth_date'] as String?);
     final details = [
-      if (age != null) '$age years',
-      if (sex != null && sex.isNotEmpty) sex,
+      if (age != null) l10n.yearsOld(age),
+      if (sex == 'Male') l10n.sexMale,
+      if (sex == 'Female') l10n.sexFemale,
     ];
 
     return Row(
@@ -348,8 +350,8 @@ class ProfilePage extends StatelessWidget {
                 const SizedBox(height: 12),
                 _optionTile(
                   icon: 'assets/navigation/nav-profile.svg',
-                  title: 'Edit profile',
-                  subtitle: 'Update your personal information',
+                  title: l10n.editProfile,
+                  subtitle: l10n.updatePersonalInfo,
                   arrow: arrow,
                   onTap: () => _openProfileEditor(context, profile: state),
                 ),

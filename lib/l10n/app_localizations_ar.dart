@@ -472,4 +472,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get selectStartDate => 'اختر تاريخ البداية';
+
+  @override
+  String get periodEveryDay => 'كل يوم';
+
+  @override
+  String get periodEvery2Days => 'كل يومين';
+
+  @override
+  String get periodEvery3Days => 'كل 3 أيام';
+
+  @override
+  String get periodOnceAWeek => 'مرة في الأسبوع';
+
+  @override
+  String get periodEvery2Weeks => 'كل أسبوعين';
+
+  @override
+  String get periodOnceAMonth => 'مرة في الشهر';
+
+  @override
+  String get plzEnterDoctor => 'يرجى إدخال اسم الطبيب.';
+
+  @override
+  String unableLoadConditions(Object error) {
+    return 'تعذر تحميل الحالات الصحية: $error';
+  }
+
+  @override
+  String get noConditionFolders => 'لا توجد ملفات للحالات الصحية';
+
+  @override
+  String get selectCondition => 'اختر حالة صحية';
+
+  @override
+  String unableChoosePhoto(Object error) {
+    return 'تعذر اختيار الصورة: $error';
+  }
+
+  @override
+  String get plzEnterName => 'يرجى إدخال اسمك.';
+
+  @override
+  String get plzEnterValidWeight => 'يرجى إدخال وزن صحيح.';
+
+  @override
+  String get plzEnterValidHeight => 'يرجى إدخال طول صحيح.';
+
+  @override
+  String unableSaveProfile(Object error) {
+    return 'تعذر حفظ الملف الشخصي: $error';
+  }
+
+  @override
+  String get nameLabel => 'الاسم';
+
+  @override
+  String get weightKg => 'الوزن (كغ)';
+
+  @override
+  String get heightCm => 'الطول (سم)';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get updatePersonalInfo => 'تحديث معلوماتك الشخصية';
+
+  @override
+  String get allergiesHint => 'مثال: البنسلين، الفول السوداني';
+
+  @override
+  String visitsDocsCount(int visits, int documents) {
+    return '$visits زيارة · $documents وثيقة';
+  }
+
+  @override
+  String medicationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أدوية',
+      one: 'دواء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get genericError => 'حدث خطأ.';
+
+  @override
+  String errorLoadingConditions(Object error) {
+    return 'خطأ في تحميل الحالات الصحية: $error';
+  }
+
+  @override
+  String pagesSize(int pages, String size) {
+    return '$pages صفحة · $size';
+  }
+
+  @override
+  String get somethingWentWrong => 'حدث خطأ ما.';
+
+  @override
+  String get reportSaved => 'تم حفظ التقرير بنجاح.';
 }

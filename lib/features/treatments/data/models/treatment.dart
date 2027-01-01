@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 class Treatment {
   int? id;
@@ -71,6 +72,16 @@ class Treatment {
     14: 'Every 2 weeks',
     30: 'Once a month',
   };
+
+  static String periodLabelOf(AppLocalizations l10n, int days) => switch (days) {
+        1 => l10n.periodEveryDay,
+        2 => l10n.periodEvery2Days,
+        3 => l10n.periodEvery3Days,
+        7 => l10n.periodOnceAWeek,
+        14 => l10n.periodEvery2Weeks,
+        30 => l10n.periodOnceAMonth,
+        _ => periods[days] ?? 'Every $days days',
+      };
 
   String get periodLabel => periods[periodDays] ?? 'Every $periodDays days';
 
