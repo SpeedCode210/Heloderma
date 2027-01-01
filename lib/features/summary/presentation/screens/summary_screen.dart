@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:heloderma/features/conditions/data/models/conditions_models.dart';
 import 'package:heloderma/features/conditions/logic/conditions_cubit.dart';
@@ -30,6 +31,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           .map((entry) => entry.key)
           .toList(),
       _treatmentsChecked,
+      AppLocalizations.of(context)!,
     );
   }
 
@@ -91,17 +93,26 @@ class _SummaryScreenState extends State<SummaryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: IconButton(
-              icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-          Text(l10n.summaryTitle, style: Styles.H1),
-          Text(
-            l10n.summaryHeaderSub,
-            style: TextStyle(color: Colors.grey[600]),
+          Row(
+            children: [
+              IconButton(
+                icon: svgIcon(backChevron(context), size: 16),
+                onPressed: () => Navigator.pop(context),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.summaryTitle, style: Styles.H1),
+                    Text(
+                      l10n.summaryHeaderSub,
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -124,7 +135,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                   const SizedBox(height: 8),
                   for (int i = 0; i < state.folders.length; i++)
                     _checkRow(
-                      title: state.folders[i].title,
+                      title: upperCase(state.folders[i].title),
                       subtitle: l10n.visitsDocsCount(
                         state.folders[i].visitsCount,
                         state.folders[i].documentsCount,

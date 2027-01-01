@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../utils/locale_format.dart';
 
 Widget helodermaDateField({
   required String title,
   required DateTime date,
   required VoidCallback onTap,
+  required String locale,
 }) {
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
@@ -23,7 +25,7 @@ Widget helodermaDateField({
       ),
       TextFormField(
         key: ValueKey(date),
-        initialValue: DateFormat('MMM dd, yyyy').format(date),
+        initialValue: formatDate(date, locale),
         readOnly: true,
         onTap: onTap,
         decoration: InputDecoration(border: border, enabledBorder: border),

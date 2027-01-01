@@ -9,6 +9,7 @@ import '../../../../core/theme/styles.dart' as Styles;
 import '../../data/models/treatment.dart';
 import '../../logic/medication_search_cubit.dart';
 import '../../logic/treatment_cubit.dart';
+import '../../../../core/utils/locale_format.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AddTreatmentScreen extends StatefulWidget {
@@ -189,7 +190,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteTreatmentQst),
-        content: Text(l10n.deleteTreatmentConfirm(treatment.medication)),
+        content: Text(l10n.deleteTreatmentConfirm(upperCase(treatment.medication))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -312,7 +313,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            label,
+            Treatment.displayTime(label, AppLocalizations.of(context)!.localeName),
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           const SizedBox(width: 8),
@@ -443,7 +444,9 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
         _label(title, bottom: 4),
         TextFormField(
           key: ValueKey(date),
-          initialValue: date == null ? '' : Treatment.formatDate(date),
+          initialValue: date == null
+              ? ''
+              : formatDate(date, AppLocalizations.of(context)!.localeName),
           readOnly: true,
           onTap: onTap,
           decoration: _decoration(
@@ -524,7 +527,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
                 Row(
                   children: [
                     IconButton(
-                      icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                      icon: svgIcon(backChevron(context), size: 16),
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 16),

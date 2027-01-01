@@ -6,6 +6,7 @@ import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:social_sender_whatsapp/social_sender_whatsapp.dart';
 import 'package:heloderma/features/conditions/data/conditions_db.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:heloderma/features/documents/data/document_db.dart';
 import 'package:heloderma/features/visits/data/visit_db.dart';
 import 'package:heloderma/features/profile/data/profile_db.dart';
@@ -28,6 +29,7 @@ class SummaryCubit extends Cubit<Map<String, dynamic>> {
   Future<void> generateSummary(
     List<int> folders,
     bool includeTreatments,
+    AppLocalizations l10n,
   ) async {
     emit({'state': 'generating'});
     try {
@@ -80,13 +82,14 @@ class SummaryCubit extends Cubit<Map<String, dynamic>> {
         includeTreatments,
         conditions,
         treatments,
+        l10n,
       );
 
       final output = await getTemporaryDirectory();
       final file = File("${output.path}/report.pdf");
       await file.writeAsBytes(await _pdf!.save());
 
-      emit({'state': 'generated'});
+      emit({'state': 'generated', 'pdfSize': await file.length()});
     } catch (e) {
       emit({'state': 'error', 'message': e.toString()});
     }

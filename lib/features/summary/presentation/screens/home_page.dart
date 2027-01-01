@@ -5,6 +5,7 @@ import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
 import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/features/treatments/data/models/treatment.dart';
 import 'package:heloderma/features/treatments/logic/treatment_cubit.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:heloderma/core/theme/styles.dart' as Styles;
@@ -76,7 +77,8 @@ class _homePageState extends State<HomePage> {
     );
   }
 
-  Widget _appointmentWidget(Appointment appointment) {
+  Widget _appointmentWidget(BuildContext context, Appointment appointment) {
+    final locale = AppLocalizations.of(context)!.localeName;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Container(
@@ -99,7 +101,7 @@ class _homePageState extends State<HomePage> {
                       color: HelodermaColors.darkBlue,
                     ),
                   ),
-                  Text(DateFormat('MMM').format(appointment.date)),
+                  Text(formatMonth(appointment.date, locale)),
                 ],
               ),
               SizedBox(width: 28),
@@ -111,11 +113,11 @@ class _homePageState extends State<HomePage> {
                       appointment.doctor +
                           ((appointment.condition == '')
                               ? ''
-                              : (' - ${appointment.condition}')),
+                              : (' - ${upperCase(appointment.condition)}')),
                       style: Styles.H3,
                     ),
                     Text(
-                      DateFormat('jm').format(appointment.date) +
+                      formatClock(appointment.date.hour, appointment.date.minute, locale) +
                           ' - ' +
                           appointment.place,
                     ),
@@ -170,7 +172,7 @@ class _homePageState extends State<HomePage> {
                           );
                         },
                       ),
-                      Text(DateFormat('EEEE, MMMM dd').format(now)),
+                      Text(formatWeekdayDate(now, l10n.localeName)),
                     ],
                   ),
                 ),
@@ -199,9 +201,9 @@ class _homePageState extends State<HomePage> {
                     };
                     data['taken'] = treatment.today[i]['status'];
                     if (data['taken'] == 'taken') nbTaken++;
-                    data['name'] = treatment.medication;
+                    data['name'] = upperCase(treatment.medication);
                     data['time'] = treatment.today[i]['time'];
-                    data['dose'] = treatment.dose + ' mg';
+                    data['dose'] = '\u2066${treatment.dose} mg\u2069';
                     doses.add(data);
                     total++;
                   }
@@ -237,7 +239,12 @@ class _homePageState extends State<HomePage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                l10n.nextDose(doses[firstUntaken]['time']),
+                                l10n.nextDose(
+                                  Treatment.displayTime(
+                                    doses[firstUntaken]['time'],
+                                    l10n.localeName,
+                                  ),
+                                ),
                                 textAlign: TextAlign.start,
                                 style: TextStyle(color: Colors.grey[600]!),
                               ),
@@ -316,7 +323,10 @@ class _homePageState extends State<HomePage> {
                     SizedBox(height: 8),
                     for (final dose in doses)
                       _reminderWidget(
-                        time: dose['time'],
+                        time: Treatment.displayTime(
+                          dose['time'],
+                          l10n.localeName,
+                        ),
                         name: dose['name'],
                         dose: dose['dose'],
                         taken: dose['taken'],
@@ -355,7 +365,7 @@ class _homePageState extends State<HomePage> {
                     : Column(
                         children: [
                           for (int i = 0; i < upcoming.length; i++)
-                            _appointmentWidget(upcoming[i]),
+                            _appointmentWidget(context, upcoming[i]),
                         ],
                       );
               },

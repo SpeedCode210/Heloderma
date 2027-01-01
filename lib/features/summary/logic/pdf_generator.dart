@@ -3,30 +3,32 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart';
 import 'package:printing/printing.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
+import 'package:heloderma/core/utils/locale_format.dart';
+import 'package:heloderma/features/treatments/data/models/treatment.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import 'dart:convert';
 
-String parseBirthdate(String? birthDate) {
+String parseBirthdate(String? birthDate, AppLocalizations l10n) {
   if (birthDate == null || birthDate.isEmpty) {
-    return 'N/A';
+    return l10n.pdfNA;
   }
   try {
-    final date = DateTime.parse(birthDate);
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    return formatDate(DateTime.parse(birthDate), l10n.localeName);
   } catch (e) {
-    return 'Invalid date';
+    return l10n.pdfInvalidDate;
   }
 }
 
-String parseYear(String? dateTime) {
+String parseYear(String? dateTime, AppLocalizations l10n) {
   if (dateTime == null || dateTime.isEmpty) {
-    return 'N/A';
+    return l10n.pdfNA;
   }
   try {
     final date = DateTime.parse(dateTime);
     return '${date.year}';
   } catch (e) {
-    return 'Invalid date';
+    return l10n.pdfInvalidDate;
   }
 }
 
@@ -51,7 +53,7 @@ Widget _entry(String title, String value) {
   );
 }
 
-Widget _buildProfileSection(Map<String, dynamic> profile) {
+Widget _buildProfileSection(Map<String, dynamic> profile, AppLocalizations l10n) {
   return Container(
     decoration: BoxDecoration(
       border: Border.all(
@@ -65,25 +67,33 @@ Widget _buildProfileSection(Map<String, dynamic> profile) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (profile['name'] != null) _entry('Name', '${profile['name']}'),
+          if (profile['name'] != null) _entry(l10n.nameLabel, '${profile['name']}'),
           if (profile['birth_date'] != null)
-            _entry('Birth Date', parseBirthdate(profile['birth_date'])),
-          if (profile['sex'] != null) _entry('Gender', '${profile['sex']}'),
+            _entry(l10n.birthDate, parseBirthdate(profile['birth_date'], l10n)),
+          if (profile['sex'] != null)
+            _entry(
+              l10n.sexLabel,
+              profile['sex'] == 'Male' ? l10n.sexMale : l10n.sexFemale,
+            ),
           if (profile['weight_kg'] != null)
-            _entry('Weight', '${profile['weight_kg']} kg'),
+            _entry(l10n.weight, '\u2066${profile['weight_kg']} kg\u2069'),
           if (profile['height_cm'] != null)
-            _entry('Height', '${profile['height_cm']} cm'),
+            _entry(l10n.height, '\u2066${profile['height_cm']} cm\u2069'),
           if (profile['allergies'] != null)
-            _entry('Allergies', '${profile['allergies']}'),
+            _entry(l10n.allergies, '${profile['allergies']}'),
           if (profile['emergency_contact'] != null)
-            _entry('Emergency Contact', '${profile['emergency_contact']}'),
+            _entry(l10n.emergencyContact, '${profile['emergency_contact']}'),
         ],
       ),
     ),
   );
 }
 
-List<Widget> _buildCondition(Map<String, dynamic> condition, String? iconSvg) {
+List<Widget> _buildCondition(
+  Map<String, dynamic> condition,
+  String? iconSvg,
+  AppLocalizations l10n,
+) {
   return [
     SizedBox(height: 12),
     Row(
@@ -104,11 +114,11 @@ List<Widget> _buildCondition(Map<String, dynamic> condition, String? iconSvg) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                condition['title']!,
+                upperCase(condition['title']!),
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
               Text(
-                'Followed since ${parseYear(condition['followed_since'])}',
+                l10n.followedSince(parseYear(condition['followed_since'], l10n)),
                 style: TextStyle(
                   color: PdfColor.fromInt(HelodermaColors.darkPink.toARGB32()),
                 ),
@@ -124,14 +134,14 @@ List<Widget> _buildCondition(Map<String, dynamic> condition, String? iconSvg) {
 
     SizedBox(height: 12),
 
-    Text("Visits", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+    Text(l10n.visits, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
     if (condition['visits'] != null && condition['visits'].isNotEmpty) ...[
       for (final visit in condition['visits'])
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '- ${visit['title'] ?? 'Untitled'} ${visit["specialty"] != null ? (" - " + visit["specialty"] + " ") : ""} (${parseBirthdate(visit['visited_at'])})',
+              '- ${visit['title'] ?? l10n.pdfUntitled} ${visit["specialty"] != null ? (" - " + visit["specialty"] + " ") : ""} (${parseBirthdate(visit['visited_at'], l10n)})',
               textAlign: TextAlign.start,
             ),
             if (visit['summary'] != null && visit['summary'] != '')
@@ -145,22 +155,22 @@ List<Widget> _buildCondition(Map<String, dynamic> condition, String? iconSvg) {
           ],
         ),
     ] else
-      Text('No visits.', style: TextStyle(fontStyle: FontStyle.italic)),
+      Text(l10n.pdfNoVisits, style: TextStyle(fontStyle: FontStyle.italic)),
 
     SizedBox(height: 12),
 
     Text(
-      "Documents",
+      l10n.documents,
       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
     ),
     if (condition['documents'] != null &&
         condition['documents'].isNotEmpty) ...[
       for (final document in condition['documents'])
         Text(
-          '- ${document['title'] ?? 'Untitled'} (${parseBirthdate(document['document_date'])})',
+          '- ${document['title'] ?? l10n.pdfUntitled} (${parseBirthdate(document['document_date'], l10n)})',
         ),
     ] else
-      Text('No documents.', style: TextStyle(fontStyle: FontStyle.italic)),
+      Text(l10n.pdfNoDocuments, style: TextStyle(fontStyle: FontStyle.italic)),
 
     SizedBox(height: 12),
     Divider(
@@ -170,7 +180,7 @@ List<Widget> _buildCondition(Map<String, dynamic> condition, String? iconSvg) {
   ];
 }
 
-Widget _buildDoseTable(Map<String, dynamic> treatment) {
+Widget _buildDoseTable(Map<String, dynamic> treatment, AppLocalizations l10n) {
   DateTime day(DateTime date) => DateTime(date.year, date.month, date.day);
   int minutes(DateTime date) => date.hour * 60 + date.minute;
   int parseTime(String value) {
@@ -192,7 +202,7 @@ Widget _buildDoseTable(Map<String, dynamic> treatment) {
   }
 
   String formatTime(int value) =>
-      '${(value ~/ 60).toString().padLeft(2, '0')}:${(value % 60).toString().padLeft(2, '0')}';
+      formatClock(value ~/ 60, value % 60, l10n.localeName);
   final today = day(DateTime.now());
   final start = day(DateTime.parse(treatment['start_date']));
   final endDate = DateTime.tryParse(treatment['end_date'] ?? '');
@@ -218,7 +228,10 @@ Widget _buildDoseTable(Map<String, dynamic> treatment) {
   }
   if (days.isEmpty || times.isEmpty) return SizedBox();
   return TableHelper.fromTextArray(
-    headers: ['Time', for (final date in days) '${date.day}/${date.month}'],
+    headers: [
+      l10n.time,
+      for (final date in days) formatMonthDay(date, l10n.localeName),
+    ],
     data: [
       for (final doseTime in (times.toList()..sort()))
         [
@@ -247,12 +260,25 @@ Widget _buildDoseTable(Map<String, dynamic> treatment) {
   );
 }
 
-Widget _buildTreatment(Map<String, dynamic> treatment) {
+Widget _buildTreatment(Map<String, dynamic> treatment, AppLocalizations l10n) {
+  final frequency = Treatment.periodLabelOf(l10n, treatment['period_days'] as int);
+  final times = (jsonDecode(treatment['times_json']) as List)
+      .map((t) => Treatment.displayTime(t as String, l10n.localeName))
+      .join(', ');
+  final start = parseBirthdate(treatment['start_date'], l10n);
+  final schedule = treatment['end_date'] != null
+      ? l10n.pdfScheduleUntil(
+          frequency,
+          times,
+          start,
+          parseBirthdate(treatment['end_date'], l10n),
+        )
+      : l10n.pdfSchedule(frequency, times, start);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        '${treatment['medication'] ?? 'N/A'} - ${treatment['dose']} mg',
+        '${upperCase(treatment['medication'] ?? l10n.pdfNA)} - \u2066${treatment['dose']} mg\u2069',
         style: TextStyle(
           fontWeight: FontWeight.bold,
           color: PdfColor.fromInt(HelodermaColors.darkPink.toARGB32()),
@@ -261,14 +287,12 @@ Widget _buildTreatment(Map<String, dynamic> treatment) {
       if (treatment['condition_title'] != null &&
           treatment['condition_title'] != '')
         Text(
-          'Taken for ${treatment['condition_title']}',
+          l10n.pdfTakenFor(upperCase(treatment['condition_title'])),
           style: TextStyle(fontStyle: FontStyle.italic),
         ),
-      Text(
-        'Every${treatment['period_days'] == 1 ? "" : " ${treatment['period_days']}"} day${treatment['period_days'] > 1 ? "s" : ""} at ${(jsonDecode(treatment['times_json']) as List).join(', ')} since ${parseBirthdate(treatment['start_date'])} ${treatment['end_date'] != null ? "until ${parseBirthdate(treatment['end_date'])}" : ''}',
-      ),
+      Text(schedule),
       SizedBox(height: 12),
-      _buildDoseTable(treatment),
+      _buildDoseTable(treatment, l10n),
       SizedBox(height: 16),
     ],
   );
@@ -280,6 +304,7 @@ Future<Document> makePdf(
   bool includeTreatments,
   List<Map<String, dynamic>>? conditions,
   List<Map<String, dynamic>>? treatments,
+  AppLocalizations l10n,
 ) async {
   final logo = await imageFromAssetBundle('assets/heloderma.png');
   final conditionIcons = <String, String>{};
@@ -292,18 +317,29 @@ Future<Document> makePdf(
       conditionIcons[path] = await rootBundle.loadString(path);
     }
   }
+  final isRtl = l10n.localeName == 'ar';
+  final robotoRegular = await PdfGoogleFonts.robotoRegular();
   final pdf = Document(
-    theme: ThemeData.withFont(
-      base: await PdfGoogleFonts.robotoRegular(),
-      bold: await PdfGoogleFonts.robotoBold(),
-      italic: await PdfGoogleFonts.robotoItalic(),
-      boldItalic: await PdfGoogleFonts.robotoBoldItalic(),
-    ),
+    theme: isRtl
+        ? ThemeData.withFont(
+            base: await PdfGoogleFonts.notoKufiArabicRegular(),
+            bold: await PdfGoogleFonts.notoKufiArabicBold(),
+            italic: await PdfGoogleFonts.notoKufiArabicRegular(),
+            boldItalic: await PdfGoogleFonts.notoKufiArabicBold(),
+            fontFallback: [robotoRegular],
+          )
+        : ThemeData.withFont(
+            base: robotoRegular,
+            bold: await PdfGoogleFonts.robotoBold(),
+            italic: await PdfGoogleFonts.robotoItalic(),
+            boldItalic: await PdfGoogleFonts.robotoBoldItalic(),
+          ),
   );
   pdf.addPage(
     MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: EdgeInsets.fromLTRB(40, 40, 40, 16),
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       footer: (Context context) => Padding(
         padding: EdgeInsets.only(top: 12),
@@ -311,7 +347,7 @@ Future<Document> makePdf(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Made with Heloderma',
+              l10n.pdfMadeWith,
               style: TextStyle(
                 fontSize: 12,
                 color: PdfColor.fromHex('#666666'),
@@ -328,7 +364,7 @@ Future<Document> makePdf(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Medical Summary',
+                l10n.pdfMedicalSummary,
                 style: TextStyle(
                   fontSize: 24,
                   color: PdfColor.fromInt(HelodermaColors.darkBlue.toARGB32()),
@@ -340,12 +376,12 @@ Future<Document> makePdf(
           ),
           SizedBox(height: 20),
 
-          _buildProfileSection(profile),
+          _buildProfileSection(profile, l10n),
           SizedBox(height: 20),
 
           if (conditions != null && folders.isNotEmpty)
             Text(
-              'Conditions',
+              l10n.pdfConditions,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           if (conditions != null && folders.isNotEmpty)
@@ -354,17 +390,18 @@ Future<Document> makePdf(
                 ..._buildCondition(
                   condition,
                   conditionIcons[condition['icon']],
+                  l10n,
                 ),
 
           if (treatments != null && includeTreatments)
             Text(
-              'Treatments',
+              l10n.treatments,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           SizedBox(height: 16),
 
           for (final treatment in (includeTreatments ? treatments : []) ?? [])
-            _buildTreatment(treatment),
+            _buildTreatment(treatment, l10n),
         ];
       },
     ),

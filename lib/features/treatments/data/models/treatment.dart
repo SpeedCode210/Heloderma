@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 
 class Treatment {
@@ -134,21 +135,9 @@ class Treatment {
     });
   }
 
-  static String formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  static String displayTime(String stored, String locale) {
+    if (stored.isEmpty) return stored;
+    final t = parseTime(stored);
+    return formatClock(t.hour, t.minute, locale);
   }
 }

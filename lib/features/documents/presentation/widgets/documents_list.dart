@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:heloderma/core/constants/icons.dart';
 import 'package:heloderma/core/theme/colors.dart' as HelodermaColors;
 import 'package:heloderma/core/theme/styles.dart' as Styles;
-import 'package:intl/intl.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
+import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../data/models/document.dart';
 import '../../logic/document_cubit.dart';
@@ -120,7 +121,7 @@ class _DocumentTile extends StatelessWidget {
                     style: Styles.H3,
                   ),
                   Text(
-                    '${DateFormat('dd MMM, yyyy').format(date)}'
+                    formatDate(date, AppLocalizations.of(context)!.localeName) +
                     '${document.sizeLabel.isEmpty ? '' : ' · ${document.sizeLabel}'}',
                   ),
                 ],

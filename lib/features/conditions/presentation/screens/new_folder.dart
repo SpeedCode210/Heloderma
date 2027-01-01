@@ -41,7 +41,7 @@ class NewFolderScreen extends StatelessWidget {
           spacing: 16,
           children: [
             IconButton(
-              icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+              icon: svgIcon(backChevron(context), size: 16),
               onPressed: () => Navigator.pop(context),
             ),
             Text(l10n.newFolder, style: Styles.H1),

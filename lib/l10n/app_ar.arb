@@ -173,5 +173,16 @@
   "errorLoadingConditions": "خطأ في تحميل الحالات الصحية: {error}",
   "pagesSize": "{pages} صفحة · {size}",
   "somethingWentWrong": "حدث خطأ ما.",
-  "reportSaved": "تم حفظ التقرير بنجاح."
+  "reportSaved": "تم حفظ التقرير بنجاح.",
+  "pdfMedicalSummary": "ملخص طبي",
+  "pdfMadeWith": "صُنع باستخدام هيلوديرما",
+  "pdfConditions": "الحالات الصحية",
+  "pdfNA": "غير متوفر",
+  "pdfInvalidDate": "تاريخ غير صالح",
+  "pdfUntitled": "بدون عنوان",
+  "pdfNoVisits": "لا توجد زيارات.",
+  "pdfNoDocuments": "لا توجد وثائق.",
+  "pdfTakenFor": "يُؤخذ لعلاج {condition}",
+  "pdfSchedule": "{frequency} عند {times} منذ {start}",
+  "pdfScheduleUntil": "{frequency} عند {times} منذ {start} حتى {end}"
 }

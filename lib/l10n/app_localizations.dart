@@ -1143,6 +1143,77 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report saved successfully.'**
   String get reportSaved;
+
+  /// No description provided for @pdfMedicalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Summary'**
+  String get pdfMedicalSummary;
+
+  /// No description provided for @pdfMadeWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with Heloderma'**
+  String get pdfMadeWith;
+
+  /// No description provided for @pdfConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get pdfConditions;
+
+  /// No description provided for @pdfNA.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get pdfNA;
+
+  /// No description provided for @pdfInvalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid date'**
+  String get pdfInvalidDate;
+
+  /// No description provided for @pdfUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get pdfUntitled;
+
+  /// No description provided for @pdfNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits.'**
+  String get pdfNoVisits;
+
+  /// No description provided for @pdfNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents.'**
+  String get pdfNoDocuments;
+
+  /// No description provided for @pdfTakenFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken for {condition}'**
+  String pdfTakenFor(String condition);
+
+  /// No description provided for @pdfSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{frequency} at {times} since {start}'**
+  String pdfSchedule(String frequency, String times, String start);
+
+  /// No description provided for @pdfScheduleUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{frequency} at {times} since {start} until {end}'**
+  String pdfScheduleUntil(
+    String frequency,
+    String times,
+    String start,
+    String end,
+  );
 }
 
 class _AppLocalizationsDelegate

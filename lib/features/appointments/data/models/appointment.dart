@@ -58,11 +58,4 @@ class Appointment {
       'remind_1h': remind1Hour ? 1 : 0,
     };
   }
-
-  String get timeLabel {
-    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final minute = time.minute.toString().padLeft(2, '0');
-    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
-    return '$hour:$minute $period';
-  }
 }

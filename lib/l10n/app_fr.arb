@@ -173,5 +173,16 @@
   "errorLoadingConditions": "Erreur lors du chargement des pathologies: {error}",
   "pagesSize": "{pages} pages · {size}",
   "somethingWentWrong": "Une erreur est survenue.",
-  "reportSaved": "Rapport enregistré avec succès."
+  "reportSaved": "Rapport enregistré avec succès.",
+  "pdfMedicalSummary": "Résumé médical",
+  "pdfMadeWith": "Créé avec Heloderma",
+  "pdfConditions": "Pathologies",
+  "pdfNA": "N/A",
+  "pdfInvalidDate": "Date invalide",
+  "pdfUntitled": "Sans titre",
+  "pdfNoVisits": "Aucune visite.",
+  "pdfNoDocuments": "Aucun document.",
+  "pdfTakenFor": "Pris pour {condition}",
+  "pdfSchedule": "{frequency} à {times} depuis le {start}",
+  "pdfScheduleUntil": "{frequency} à {times} depuis le {start} jusqu'au {end}"
 }

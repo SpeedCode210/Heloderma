@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../../../core/constants/icons.dart';
@@ -13,8 +14,6 @@ import 'add_treatment.dart';
 class TreatmentDetailScreen extends StatelessWidget {
   final Treatment treatment;
   const TreatmentDetailScreen({super.key, required this.treatment});
-
-  static const _letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   Future<void> _edit(BuildContext context, Treatment treatment) async {
     final deleted = await Navigator.of(context).push<bool>(
@@ -66,14 +65,15 @@ class TreatmentDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _previousDays(Treatment treatment) {
+  Widget _previousDays(BuildContext context, Treatment treatment) {
+    final locale = AppLocalizations.of(context)!.localeName;
     final today = DateUtils.dateOnly(DateTime.now());
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (int i = 0; i < 7; i++)
           statusCircle(
-            _letters[DateUtils.addDaysToDate(today, i - 6).weekday % 7],
+            weekdayLetters(locale)[DateUtils.addDaysToDate(today, i - 6).weekday - 1],
             i < 6 ? treatment.history[i] : _todayStatus(treatment),
           ),
       ],
@@ -95,13 +95,13 @@ class TreatmentDetailScreen extends StatelessWidget {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                    icon: svgIcon(backChevron(context), size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      treatment.medication,
+                      upperCase(treatment.medication),
                       style: Styles.H1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -112,17 +112,27 @@ class TreatmentDetailScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   children: [
-                    _infoRow(context, l10n.condition, treatment.condition),
-                    _infoRow(context, l10n.dose, '${treatment.dose} mg'),
-                    _infoRow(context, l10n.frequency, treatment.periodLabel),
-                    _infoRow(context, l10n.times, treatment.times.join(', ')),
-                    _infoRow(context, l10n.start, Treatment.formatDate(treatment.startDate)),
+                    _infoRow(context, l10n.condition, upperCase(treatment.condition)),
+                    _infoRow(context, l10n.dose, '\u2066${treatment.dose} mg\u2069'),
                     _infoRow(
                       context,
-                      treatment.endDate == null ? l10n.noEndDate : l10n.end,
+                      l10n.frequency,
+                      Treatment.periodLabelOf(l10n, treatment.periodDays),
+                    ),
+                    _infoRow(
+                      context,
+                      l10n.times,
+                      treatment.times
+                          .map((t) => Treatment.displayTime(t, l10n.localeName))
+                          .join(', '),
+                    ),
+                    _infoRow(context, l10n.start, formatDate(treatment.startDate, l10n.localeName)),
+                    _infoRow(
+                      context,
+                      l10n.end,
                       treatment.endDate == null
-                          ? 'Lifetime treatment (no end date)'
-                          : Treatment.formatDate(treatment.endDate!),
+                          ? l10n.noEndDate
+                          : formatDate(treatment.endDate!, l10n.localeName),
                     ),
                     _infoRow(context, l10n.reminders, treatment.remind ? 'On' : 'Off'),
                     const SizedBox(height: 24),
@@ -133,7 +143,7 @@ class TreatmentDetailScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _previousDays(treatment),
+                    _previousDays(context, treatment),
                   ],
                 ),
               ),

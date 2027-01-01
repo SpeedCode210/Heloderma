@@ -581,4 +581,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSaved => 'Report saved successfully.';
+
+  @override
+  String get pdfMedicalSummary => 'Medical Summary';
+
+  @override
+  String get pdfMadeWith => 'Made with Heloderma';
+
+  @override
+  String get pdfConditions => 'Conditions';
+
+  @override
+  String get pdfNA => 'N/A';
+
+  @override
+  String get pdfInvalidDate => 'Invalid date';
+
+  @override
+  String get pdfUntitled => 'Untitled';
+
+  @override
+  String get pdfNoVisits => 'No visits.';
+
+  @override
+  String get pdfNoDocuments => 'No documents.';
+
+  @override
+  String pdfTakenFor(String condition) {
+    return 'Taken for $condition';
+  }
+
+  @override
+  String pdfSchedule(String frequency, String times, String start) {
+    return '$frequency at $times since $start';
+  }
+
+  @override
+  String pdfScheduleUntil(
+    String frequency,
+    String times,
+    String start,
+    String end,
+  ) {
+    return '$frequency at $times since $start until $end';
+  }
 }

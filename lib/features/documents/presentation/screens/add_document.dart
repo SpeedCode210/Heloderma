@@ -79,7 +79,7 @@ class _AddDocumentView extends StatelessWidget {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                    icon: svgIcon(backChevron(context), size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),
@@ -105,6 +105,7 @@ class _AddDocumentView extends StatelessWidget {
                           >(
                             selector: (state) => state.date,
                             builder: (context, date) => helodermaDateField(
+                              locale: l10n.localeName,
                               title: l10n.date,
                               date: date,
                               onTap: () => _pickDate(context),

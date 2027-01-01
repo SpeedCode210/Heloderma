@@ -5,6 +5,7 @@ import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/features/appointments/data/models/appointment.dart';
 import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
 import 'package:heloderma/features/conditions/data/conditions_db.dart';
@@ -124,7 +125,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
                 for (final condition in conditions)
                   DropdownMenuItem(
                     value: condition['id'] as int,
-                    child: Text(condition['title'] as String),
+                    child: Text(upperCase(condition['title'] as String)),
                   ),
               ],
               onChanged: conditions.isEmpty
@@ -135,33 +136,6 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
         );
       },
     );
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
-  }
-
-  String _formatTime(TimeOfDay time) {
-    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final minute = time.minute.toString().padLeft(2, '0');
-    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
-
-    return '$hour:$minute $period';
   }
 
   Future<void> _pickDate() async {
@@ -206,7 +180,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
         ),
         TextFormField(
           key: ValueKey(_selectedDate),
-          initialValue: _formatDate(_selectedDate),
+          initialValue: formatDate(_selectedDate, l10n.localeName),
           readOnly: true,
           onTap: _pickDate,
           decoration: InputDecoration(
@@ -235,7 +209,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
         ),
         TextFormField(
           key: ValueKey(_selectedTime),
-          initialValue: _formatTime(_selectedTime),
+          initialValue: formatClock(_selectedTime.hour, _selectedTime.minute, l10n.localeName),
           readOnly: true,
           onTap: _pickTime,
           decoration: InputDecoration(
@@ -305,7 +279,7 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                    icon: svgIcon(backChevron(context), size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),

@@ -1,11 +1,12 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../../core/constants/icons.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
 import '../../../../core/theme/styles.dart' as Styles;
+import '../../../../core/utils/locale_format.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/models/conditions_models.dart';
 import '../../logic/conditions_cubit.dart';
@@ -92,10 +93,10 @@ class FoldersPage extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: const BorderRadius.only(
-                topRight: _radius,
-                bottomLeft: _radius,
-                bottomRight: _radius,
+              borderRadius: const BorderRadiusDirectional.only(
+                topEnd: _radius,
+                bottomStart: _radius,
+                bottomEnd: _radius,
               ),
               border: Border.all(color: Colors.grey[300]!),
             ),
@@ -144,7 +145,7 @@ class FoldersPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(folder.title, style: Styles.H2),
+              Text(upperCase(folder.title), style: Styles.H2),
               Text(
                 l10n.followedSince(year),
                 style: TextStyle(color: Colors.grey[600]),
@@ -192,20 +193,21 @@ class FoldersPage extends StatelessWidget {
 
   Widget _newFolderButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _dashed(path: _tabPath, child: const SizedBox(width: 128, height: 16)),
         _dashed(
-          path: _bodyPath,
+          path: (size) => _bodyPath(size, rtl),
           child: InkWell(
             onTap: () => _openNewFolder(context),
-            borderRadius: const BorderRadius.only(
-              topRight: _radius,
-              bottomLeft: _radius,
-              bottomRight: _radius,
-            ),
+            borderRadius: const BorderRadiusDirectional.only(
+              topEnd: _radius,
+              bottomStart: _radius,
+              bottomEnd: _radius,
+            ).resolve(Directionality.of(context)),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
               child: Row(
@@ -240,14 +242,27 @@ class FoldersPage extends StatelessWidget {
       ..lineTo(size.width, size.height);
   }
 
-  Path _bodyPath(Size size) {
+  Path _bodyPath(Size size, bool rtl) {
+    final w = size.width;
+    final h = size.height;
+    if (rtl) {
+      return Path()
+        ..moveTo(w, 0)
+        ..lineTo(12, 0)
+        ..quadraticBezierTo(0, 0, 0, 12)
+        ..lineTo(0, h - 12)
+        ..quadraticBezierTo(0, h, 12, h)
+        ..lineTo(w - 12, h)
+        ..quadraticBezierTo(w, h, w, h - 12)
+        ..close();
+    }
     return Path()
-      ..lineTo(size.width - 12, 0)
-      ..quadraticBezierTo(size.width, 0, size.width, 12)
-      ..lineTo(size.width, size.height - 12)
-      ..quadraticBezierTo(size.width, size.height, size.width - 12, size.height)
-      ..lineTo(12, size.height)
-      ..quadraticBezierTo(0, size.height, 0, size.height - 12)
+      ..lineTo(w - 12, 0)
+      ..quadraticBezierTo(w, 0, w, 12)
+      ..lineTo(w, h - 12)
+      ..quadraticBezierTo(w, h, w - 12, h)
+      ..lineTo(12, h)
+      ..quadraticBezierTo(0, h, 0, h - 12)
       ..close();
   }
 
@@ -289,7 +304,7 @@ class FoldersPage extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.deleteFolderQst),
-        content: Text(l10n.deleteFolderConfirm(folder.title)),
+        content: Text(l10n.deleteFolderConfirm(upperCase(folder.title))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),

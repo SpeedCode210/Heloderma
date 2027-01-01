@@ -203,5 +203,34 @@
     "placeholders": { "pages": { "type": "int" }, "size": { "type": "String" } }
   },
   "somethingWentWrong": "Something went wrong.",
-  "reportSaved": "Report saved successfully."
+  "reportSaved": "Report saved successfully.",
+  "pdfMedicalSummary": "Medical Summary",
+  "pdfMadeWith": "Made with Heloderma",
+  "pdfConditions": "Conditions",
+  "pdfNA": "N/A",
+  "pdfInvalidDate": "Invalid date",
+  "pdfUntitled": "Untitled",
+  "pdfNoVisits": "No visits.",
+  "pdfNoDocuments": "No documents.",
+  "pdfTakenFor": "Taken for {condition}",
+  "@pdfTakenFor": {
+    "placeholders": { "condition": { "type": "String" } }
+  },
+  "pdfSchedule": "{frequency} at {times} since {start}",
+  "@pdfSchedule": {
+    "placeholders": {
+      "frequency": { "type": "String" },
+      "times": { "type": "String" },
+      "start": { "type": "String" }
+    }
+  },
+  "pdfScheduleUntil": "{frequency} at {times} since {start} until {end}",
+  "@pdfScheduleUntil": {
+    "placeholders": {
+      "frequency": { "type": "String" },
+      "times": { "type": "String" },
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  }
 }

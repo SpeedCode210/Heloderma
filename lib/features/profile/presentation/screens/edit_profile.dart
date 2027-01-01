@@ -9,7 +9,7 @@ import 'package:heloderma/core/theme/styles.dart' as Styles;
 import 'package:heloderma/core/widgets/my_textfield.dart';
 import 'package:heloderma/features/profile/logic/profile_cubit.dart';
 import 'package:heloderma/features/profile/presentation/widgets/profile_avatar.dart';
-import 'package:intl/intl.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -243,7 +243,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           key: ValueKey(_birthDate),
           initialValue: _birthDate == null
               ? ''
-              : DateFormat('MMM dd, yyyy').format(_birthDate!),
+              : formatDate(_birthDate!, l10n.localeName),
           readOnly: true,
           onTap: _pickBirthDate,
           decoration: _decoration(
@@ -318,7 +318,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Row(
                 children: [
                   IconButton(
-                    icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                    icon: svgIcon(backChevron(context), size: 16),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 16),

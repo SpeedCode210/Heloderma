@@ -8,24 +8,10 @@ import 'package:heloderma/features/appointments/logic/appointment_cubit.dart';
 import 'package:heloderma/features/appointments/presentation/screens/add_appointment.dart';
 
 import 'package:heloderma/core/constants/icons.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 
 class CalendarPage extends StatelessWidget {
   const CalendarPage({super.key});
-
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   Future<void> _addAppointment(BuildContext context) {
     return Navigator.of(context).push<void>(
@@ -49,15 +35,14 @@ class CalendarPage extends StatelessWidget {
     BuildContext context,
     Appointment appointment,
   ) async {
-    final month = _months[appointment.date.month - 1].substring(0, 3);
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.deleteAppointmentConfirm),
         content: Text(
-          '${appointment.doctor} · $month ${appointment.date.day} · '
-          '${appointment.timeLabel}',
+          '${appointment.doctor} · ${formatMonthDay(appointment.date, l10n.localeName)} · '
+          '${formatClock(appointment.time.hour, appointment.time.minute, l10n.localeName)}',
         ),
         actions: [
           TextButton(
@@ -135,11 +120,10 @@ class CalendarPage extends StatelessWidget {
     );
   }
 
-  Widget _weekdays() {
-    const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  Widget _weekdays(String locale) {
     return Row(
       children: [
-        for (final day in weekdays)
+        for (final day in weekdayLetters(locale))
           Expanded(
             child: Center(
               child: Text(day, style: TextStyle(color: Colors.grey[600])),
@@ -155,7 +139,7 @@ class CalendarPage extends StatelessWidget {
     DateTime selected,
     List<Appointment> appointments,
   ) {
-    final emptyCells = DateTime(month.year, month.month, 1).weekday % 7;
+    final emptyCells = DateTime(month.year, month.month, 1).weekday - 1;
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final rows = ((emptyCells + daysInMonth) / 7).ceil();
 
@@ -190,10 +174,10 @@ class CalendarPage extends StatelessWidget {
     Appointment appointment,
     bool filled,
   ) {
-    final month = _months[appointment.date.month - 1].substring(0, 3);
+    final locale = AppLocalizations.of(context)!.localeName;
     final details = [
       appointment.doctor,
-      appointment.condition,
+      upperCase(appointment.condition),
     ].where((value) => value.isNotEmpty).join(' · ');
 
     return Padding(
@@ -216,7 +200,7 @@ class CalendarPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$month ${appointment.date.day} · ${appointment.timeLabel}',
+                  '${formatMonthDay(appointment.date, locale)} · ${formatClock(appointment.time.hour, appointment.time.minute, locale)}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: HelodermaColors.darkBlue,
@@ -289,23 +273,23 @@ class CalendarPage extends StatelessWidget {
           Row(
             children: [
               Text(
-                '${_months[month.month - 1]} ${month.year}',
+                formatMonthYear(month, l10n.localeName),
                 style: TextStyle(color: Colors.grey[600]),
               ),
               const Spacer(),
               IconButton(
-                icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                icon: svgIcon(backChevron(context), size: 16),
                 onPressed: () =>
                     context.read<AppointmentCubit>().changeMonth(-1),
               ),
               IconButton(
-                icon: svgIcon('assets/ui/chevron-right.svg', size: 12),
+                icon: svgIcon(forwardChevron(context), size: 16),
                 onPressed: () =>
                     context.read<AppointmentCubit>().changeMonth(1),
               ),
             ],
           ),
-          _weekdays(),
+          _weekdays(l10n.localeName),
           _calendarGrid(context, month, selected, appointments),
           const SizedBox(height: 24),
           Text(

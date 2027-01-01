@@ -12,7 +12,7 @@ class ShareSummaryScreen extends StatelessWidget {
 
   static const String _fileName = 'heloderma-summary.pdf';
 
-  Widget _fileCard(AppLocalizations l10n) {
+  Widget _fileCard(BuildContext context, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -38,9 +38,19 @@ class ShareSummaryScreen extends StatelessWidget {
                   _fileName,
                   style: Styles.H3.copyWith(color: HelodermaColors.darkBlue),
                 ),
-                Text(
-                  l10n.pagesSize(2, '184 KB'),
-                  style: TextStyle(color: Colors.grey[600]),
+                BlocBuilder<SummaryCubit, Map<String, dynamic>>(
+                  builder: (context, state) {
+                    final bytes = state['pdfSize'] as int?;
+                    return Text(
+                      bytes == null
+                          ? ''
+                          : l10n.pagesSize(
+                              2,
+                              '\u2066${(bytes / 1024).round()} KB\u2069',
+                            ),
+                      style: TextStyle(color: Colors.grey[600]),
+                    );
+                  },
                 ),
               ],
             ),
@@ -104,7 +114,7 @@ class ShareSummaryScreen extends StatelessWidget {
                 Row(
                   children: [
                     IconButton(
-                      icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+                      icon: svgIcon(backChevron(context), size: 16),
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 16),
@@ -114,7 +124,7 @@ class ShareSummaryScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 GestureDetector(
                   onTap: context.read<SummaryCubit>().openPdf,
-                  child: _fileCard(l10n),
+                  child: _fileCard(context, l10n),
                 ),
                 const SizedBox(height: 8),
                 _option(

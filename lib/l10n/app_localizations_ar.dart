@@ -579,4 +579,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportSaved => 'تم حفظ التقرير بنجاح.';
+
+  @override
+  String get pdfMedicalSummary => 'ملخص طبي';
+
+  @override
+  String get pdfMadeWith => 'صُنع باستخدام هيلوديرما';
+
+  @override
+  String get pdfConditions => 'الحالات الصحية';
+
+  @override
+  String get pdfNA => 'غير متوفر';
+
+  @override
+  String get pdfInvalidDate => 'تاريخ غير صالح';
+
+  @override
+  String get pdfUntitled => 'بدون عنوان';
+
+  @override
+  String get pdfNoVisits => 'لا توجد زيارات.';
+
+  @override
+  String get pdfNoDocuments => 'لا توجد وثائق.';
+
+  @override
+  String pdfTakenFor(String condition) {
+    return 'يُؤخذ لعلاج $condition';
+  }
+
+  @override
+  String pdfSchedule(String frequency, String times, String start) {
+    return '$frequency عند $times منذ $start';
+  }
+
+  @override
+  String pdfScheduleUntil(
+    String frequency,
+    String times,
+    String start,
+    String end,
+  ) {
+    return '$frequency عند $times منذ $start حتى $end';
+  }
 }

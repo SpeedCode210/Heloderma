@@ -155,7 +155,7 @@ class ProfilePage extends StatelessWidget {
     final formatted = value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toStringAsFixed(1);
-    return '$formatted $unit';
+    return '\u2066$formatted $unit\u2069';
   }
 
   Widget _infoTable(AppLocalizations l10n, Map<String, dynamic> profile) {
@@ -175,6 +175,7 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _optionTile({
+    required BuildContext context,
     required String icon,
     required String title,
     required String subtitle,
@@ -224,7 +225,12 @@ class ProfilePage extends StatelessWidget {
                   ],
                 ),
               ),
-              svgIcon(arrow, size: 12),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: Directionality.of(context) == TextDirection.rtl ? 12 : 0,
+                ),
+                child: svgIcon(arrow, size: 12),
+              ),
             ],
           ),
         ),
@@ -314,10 +320,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final langCode = context.watch<LocaleCubit>().state.languageCode;
-    final arrow = (langCode == 'ar')
-        ? 'assets/ui/chevron-left.svg'
-        : 'assets/ui/chevron-right.svg';
+    final arrow = forwardChevron(context);
 
     return BlocBuilder<ProfileCubit, Map<String, dynamic>>(
       builder: (context, state) {
@@ -349,6 +352,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 _optionTile(
+                  context: context,
                   icon: 'assets/navigation/nav-profile.svg',
                   title: l10n.editProfile,
                   subtitle: l10n.updatePersonalInfo,
@@ -357,6 +361,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 _optionTile(
+                  context: context,
                   icon: 'assets/sharing/document.svg',
                   title: l10n.summary,
                   subtitle: l10n.summarySubtitle,

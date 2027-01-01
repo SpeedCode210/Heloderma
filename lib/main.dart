@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:heloderma/core/router/main_screen.dart';
 import 'package:heloderma/core/services/app_analytics.dart';
 import 'package:heloderma/core/services/update_notifications.dart';
@@ -27,6 +29,8 @@ import 'firebase_options.dart';
 
 Future<void> initMyApp() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
 
   if (Platform.isLinux || Platform.isWindows) {
     sqfliteFfiInit();

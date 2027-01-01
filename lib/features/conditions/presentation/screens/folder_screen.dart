@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-
 import '../../../../core/constants/icons.dart';
+import '../../../../core/utils/locale_format.dart';
 import '../../../../core/theme/colors.dart' as HelodermaColors;
 import '../../../../core/theme/styles.dart' as Styles;
 import '../../../../l10n/app_localizations.dart';
@@ -26,8 +25,6 @@ class FolderScreen extends StatelessWidget {
   final String conditionName;
   final String? conditionIcon;
 
-  static const _daysWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,7 +39,7 @@ class FolderScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 _tabs(context, state.tab),
                 const SizedBox(height: 8),
-                Expanded(child: _content(state)),
+                Expanded(child: _content(context, state)),
                 _addButton(context, state.tab),
               ],
             ),
@@ -56,7 +53,7 @@ class FolderScreen extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          icon: svgIcon('assets/ui/chevron-left.svg', size: 16),
+          icon: svgIcon(backChevron(context), size: 16),
           onPressed: () => Navigator.pop(context),
         ),
         const SizedBox(width: 16),
@@ -66,7 +63,7 @@ class FolderScreen extends StatelessWidget {
           child: svgIcon(conditionIcon ?? Folder.defaultIcon),
         ),
         const SizedBox(width: 16),
-        Expanded(child: Text(conditionName, style: Styles.H1)),
+        Expanded(child: Text(upperCase(conditionName), style: Styles.H1)),
       ],
     );
   }
@@ -119,12 +116,20 @@ class FolderScreen extends StatelessWidget {
     );
   }
 
-  Widget _content(ConditionsState state) {
+  Widget _content(BuildContext context, ConditionsState state) {
     return switch (state.tab) {
-      FolderTab.visit => _list(state.visits, 'No visits yet', _visitTile),
+      FolderTab.visit => _list(
+        state.visits,
+        'No visits yet',
+        (visit) => _visitTile(context, visit),
+      ),
       FolderTab.document => DocumentsList(conditionId: conditionId),
       FolderTab.treatment =>
-        _list(state.treatments, 'No treatments yet', _treatmentTile),
+        _list(
+          state.treatments,
+          'No treatments yet',
+          (treatment) => _treatmentTile(context, treatment),
+        ),
     };
   }
 
@@ -177,14 +182,17 @@ class FolderScreen extends StatelessWidget {
     );
   }
 
-  Widget _visitTile(VisitItem visit) {
+  Widget _visitTile(BuildContext context, VisitItem visit) {
     return _row(
       icon: const Icon(
         Icons.medical_services_outlined,
         color: HelodermaColors.blue,
       ),
       children: [
-        Text(DateFormat('MMM dd, yyyy').format(visit.date), style: Styles.H3),
+        Text(
+          formatDate(visit.date, AppLocalizations.of(context)!.localeName),
+          style: Styles.H3,
+        ),
         if (visit.subtitle.isNotEmpty)
           Text(
             visit.subtitle,
@@ -195,14 +203,15 @@ class FolderScreen extends StatelessWidget {
     );
   }
 
-  Widget _treatmentTile(TreatmentItem treatment) {
+  Widget _treatmentTile(BuildContext context, TreatmentItem treatment) {
+    final locale = AppLocalizations.of(context)!.localeName;
     return _row(
       icon: svgIcon('assets/treatments/pill-blue.svg'),
       radius: 28,
       padding: 16,
       alignment: CrossAxisAlignment.start,
       children: [
-        Text(treatment.medication, style: Styles.H2),
+        Text(upperCase(treatment.medication), style: Styles.H2),
         Text(treatment.details, style: const TextStyle(color: Colors.grey)),
         const SizedBox(height: 10),
         Wrap(
@@ -210,7 +219,7 @@ class FolderScreen extends StatelessWidget {
           runSpacing: 8,
           children: [
             for (final day in treatment.week)
-              statusCircle(_daysWeek[day.weekday % 7], day.status),
+              statusCircle(weekdayLetters(locale)[day.weekday - 1], day.status),
           ],
         ),
       ],

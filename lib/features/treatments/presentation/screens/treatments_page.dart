@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:heloderma/core/utils/locale_format.dart';
 import 'package:heloderma/l10n/app_localizations.dart';
 
 import '../../../../core/constants/icons.dart';
@@ -48,7 +49,7 @@ class TreatmentsPage extends StatelessWidget {
       return Text(
         next == null
             ? l10n.treatmentEnded
-            : l10n.noDoseTodayNext(Treatment.formatDate(next)),
+            : l10n.noDoseTodayNext(formatDate(next, l10n.localeName)),
         style: TextStyle(fontSize: 12, color: Colors.grey[600]),
       );
     }
@@ -66,7 +67,10 @@ class TreatmentsPage extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                treatment.today[i]['time'] as String? ?? '',
+                Treatment.displayTime(
+                  treatment.today[i]['time'] as String? ?? '',
+                  l10n.localeName,
+                ),
                 style: TextStyle(fontSize: 10, color: Colors.grey[600]),
               ),
             ],
@@ -112,15 +116,20 @@ class TreatmentsPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(treatment.medication, style: Styles.H2),
+                            Text(upperCase(treatment.medication), style: Styles.H2),
                             Text(
-                              '${treatment.dose} mg · ${Treatment.periodLabelOf(l10n, treatment.periodDays)} · ${treatment.times.join(', ')}',
+                              '\u2066${treatment.dose} mg\u2069 · ${Treatment.periodLabelOf(l10n, treatment.periodDays)} · ${treatment.times.map((t) => Treatment.displayTime(t, l10n.localeName)).join(', ')}',
                               style: const TextStyle(color: Colors.grey),
                             ),
                           ],
                         ),
                       ),
-                      svgIcon('assets/ui/chevron-right.svg', size: 12),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: Directionality.of(context) == TextDirection.rtl ? 12 : 0,
+                        ),
+                        child: svgIcon(forwardChevron(context), size: 12),
+                      ),
                     ],
                   ),
                 ),
@@ -155,7 +164,7 @@ class TreatmentsPage extends StatelessWidget {
               children: [
                 for (int g = 0; g < conditions.length; g++) ...[
                   if (g > 0) const SizedBox(height: 16),
-                  _sectionTitle(context, conditions[g], g.isEven ? HelodermaColors.darkPink : HelodermaColors.blue),
+                  _sectionTitle(context, upperCase(conditions[g]), g.isEven ? HelodermaColors.darkPink : HelodermaColors.blue),
                   for (int i = 0; i < groups[conditions[g]]!.length; i++) ...[
                     if (g > 0 || i > 0) Divider(color: Colors.grey[300]),
                     _treatmentWidget(
