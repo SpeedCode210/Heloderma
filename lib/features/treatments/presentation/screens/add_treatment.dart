@@ -170,8 +170,8 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
     }
 
     final result = _editing
-        ? await context.read<TreatmentCubit>().updateTreatment(t)
-        : await context.read<TreatmentCubit>().addTreatment(t);
+        ? await context.read<TreatmentCubit>().updateTreatment(t, l10n: AppLocalizations.of(context)!)
+        : await context.read<TreatmentCubit>().addTreatment(t, l10n: AppLocalizations.of(context)!);
     if (!mounted) return;
     if (result.state) {
       Navigator.pop(context);
@@ -210,6 +210,7 @@ class _AddTreatmentState extends State<AddTreatmentScreen> {
 
     final result = await context.read<TreatmentCubit>().deleteTreatment(
       treatmentId,
+      l10n: AppLocalizations.of(context)!,
     );
     if (!mounted) return;
     if (result.state) {

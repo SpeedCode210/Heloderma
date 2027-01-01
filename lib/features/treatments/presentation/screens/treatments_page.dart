@@ -203,12 +203,12 @@ class TreatmentsPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    state['message'] as String? ?? 'Unable to load treatments',
+                    state['message'] as String? ?? AppLocalizations.of(context)!.unableLoadTreatments,
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () => context.read<TreatmentCubit>().load(),
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context)!.retry),
                   ),
                 ],
               ),

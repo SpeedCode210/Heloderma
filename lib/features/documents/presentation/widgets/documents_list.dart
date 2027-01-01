@@ -29,7 +29,7 @@ class DocumentsList extends StatelessWidget {
             .where((document) => document.conditionId == conditionId)
             .toList();
         if (documents.isEmpty) {
-          return Center(child: Text('No documents yet'));
+          return Center(child: Text(AppLocalizations.of(context)!.noDocumentsYet));
         }
         return ListView.builder(
           itemCount: documents.length,
@@ -50,7 +50,7 @@ class _DocumentTile extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
-    final result = await context.read<DocumentCubit>().openDocument(document);
+    final result = await context.read<DocumentCubit>().openDocument(document, l10n: AppLocalizations.of(context)!);
     if (!result.state && context.mounted) {
       _showMessage(context, result.message);
     }
@@ -60,17 +60,17 @@ class _DocumentTile extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete document?'),
-        content: Text('Delete ${document.title}? This cannot be undone.'),
+        title: Text(AppLocalizations.of(context)!.deleteDocumentQst),
+        content: Text(AppLocalizations.of(context)!.deleteDocumentConfirm(document.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Delete',
+              AppLocalizations.of(context)!.delete,
               style: TextStyle(
                 color: Theme.of(dialogContext).colorScheme.error,
               ),
@@ -81,7 +81,7 @@ class _DocumentTile extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    final result = await context.read<DocumentCubit>().deleteDocument(document);
+    final result = await context.read<DocumentCubit>().deleteDocument(document, l10n: AppLocalizations.of(context)!);
     if (!result.state && context.mounted) {
       _showMessage(context, result.message);
     }

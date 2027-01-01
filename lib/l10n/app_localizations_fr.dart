@@ -630,4 +630,98 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return '$frequency à $times depuis le $start jusqu\'au $end';
   }
+
+  @override
+  String get visitAdded => 'Visite ajoutée';
+
+  @override
+  String get treatmentAdded => 'Traitement ajouté';
+
+  @override
+  String get treatmentUpdated => 'Traitement modifié';
+
+  @override
+  String get treatmentDeleted => 'Traitement supprimé';
+
+  @override
+  String get appointmentAdded => 'Rendez-vous ajouté';
+
+  @override
+  String get appointmentUpdated => 'Rendez-vous modifié';
+
+  @override
+  String get appointmentDeleted => 'Rendez-vous supprimé';
+
+  @override
+  String get plzEnterTitle => 'Merci d\'entrer un titre.';
+
+  @override
+  String get plzAttachFile => 'Merci de joindre un fichier.';
+
+  @override
+  String get documentAdded => 'Document ajouté';
+
+  @override
+  String get documentDeleted => 'Document supprimé';
+
+  @override
+  String get fileNotFound => 'Fichier introuvable';
+
+  @override
+  String get couldNotOpenFile => 'Impossible d\'ouvrir le fichier';
+
+  @override
+  String get noDocumentsYet => 'Aucun document pour le moment';
+
+  @override
+  String get deleteDocumentQst => 'Supprimer le document?';
+
+  @override
+  String get unableLoadTreatments => 'Impossible de charger les traitements';
+
+  @override
+  String get unableLoadProfile => 'Impossible de charger votre profil';
+
+  @override
+  String get tryAgain => 'Veuillez réessayer.';
+
+  @override
+  String get createYourProfile => 'Créez votre profil';
+
+  @override
+  String get personalizeProfileSub =>
+      'Ajoutez vos informations personnelles pour personnaliser Heloderma.';
+
+  @override
+  String get personalInfo => 'Informations personnelles';
+
+  @override
+  String get noVisitsYet => 'Aucune visite pour le moment';
+
+  @override
+  String get noTreatmentsYet => 'Aucun traitement pour le moment';
+
+  @override
+  String get onLabel => 'Activé';
+
+  @override
+  String get offLabel => 'Désactivé';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get folderNotFound => 'Ce dossier n\'existe plus.';
+
+  @override
+  String get emailSubject => 'Résumé médical';
+
+  @override
+  String get emailBody =>
+      'Veuillez trouver ci-joint mon résumé médical, créé avec Heloderma !';
+
+  @override
+  String deleteDocumentConfirm(String name) {
+    return 'Supprimer $name? Cette action ne peut être annulée.';
+  }
 }

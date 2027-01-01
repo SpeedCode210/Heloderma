@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/return_result.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/services/file_storage_service.dart';
 import '../../conditions/data/conditions_db.dart';
 import '../../documents/logic/document_cubit.dart';
@@ -41,6 +42,7 @@ class VisitCubit extends Cubit<Map<String, dynamic>> {
     String condition = '',
     String notes = '',
     PickedAttachment? file,
+    required AppLocalizations l10n,
   }) async {
     int? visitId;
     try {
@@ -60,6 +62,7 @@ class VisitCubit extends Cubit<Map<String, dynamic>> {
 
       if (file != null) {
         final result = await _documents.addDocument(
+          l10n: l10n,
           title: title,
           file: file,
           date: date,
@@ -73,7 +76,7 @@ class VisitCubit extends Cubit<Map<String, dynamic>> {
       }
 
       await _refresh();
-      return ReturnResult(state: true, message: 'Visit added');
+      return ReturnResult(state: true, message: l10n.visitAdded);
     } catch (e) {
       if (visitId != null) await _visitDB.deleteRecord(visitId);
       return ReturnResult(state: false, message: e.toString());

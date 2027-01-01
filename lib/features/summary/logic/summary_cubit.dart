@@ -95,13 +95,13 @@ class SummaryCubit extends Cubit<Map<String, dynamic>> {
     }
   }
 
-  Future<bool> emailToDoctor() async {
+  Future<bool> emailToDoctor(AppLocalizations l10n) async {
     try {
       final output = await getTemporaryDirectory();
       final result = await FlutterEmailSender.send(
         Email(
-          subject: 'Medical summary',
-          body: 'Please find my medical summary attached, made with Heloderma!',
+          subject: l10n.emailSubject,
+          body: l10n.emailBody,
           attachmentPaths: ['${output.path}/report.pdf'],
         ),
       );

@@ -625,4 +625,98 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$frequency at $times since $start until $end';
   }
+
+  @override
+  String get visitAdded => 'Visit added';
+
+  @override
+  String get treatmentAdded => 'Treatment added';
+
+  @override
+  String get treatmentUpdated => 'Treatment updated';
+
+  @override
+  String get treatmentDeleted => 'Treatment deleted';
+
+  @override
+  String get appointmentAdded => 'Appointment added';
+
+  @override
+  String get appointmentUpdated => 'Appointment updated';
+
+  @override
+  String get appointmentDeleted => 'Appointment deleted';
+
+  @override
+  String get plzEnterTitle => 'Please enter a title.';
+
+  @override
+  String get plzAttachFile => 'Please attach a file.';
+
+  @override
+  String get documentAdded => 'Document added';
+
+  @override
+  String get documentDeleted => 'Document deleted';
+
+  @override
+  String get fileNotFound => 'File not found';
+
+  @override
+  String get couldNotOpenFile => 'Could not open file';
+
+  @override
+  String get noDocumentsYet => 'No documents yet';
+
+  @override
+  String get deleteDocumentQst => 'Delete document?';
+
+  @override
+  String get unableLoadTreatments => 'Unable to load treatments';
+
+  @override
+  String get unableLoadProfile => 'Unable to load your profile';
+
+  @override
+  String get tryAgain => 'Please try again.';
+
+  @override
+  String get createYourProfile => 'Create your profile';
+
+  @override
+  String get personalizeProfileSub =>
+      'Add your personal information to personalize Heloderma.';
+
+  @override
+  String get personalInfo => 'Personal information';
+
+  @override
+  String get noVisitsYet => 'No visits yet';
+
+  @override
+  String get noTreatmentsYet => 'No treatments yet';
+
+  @override
+  String get onLabel => 'On';
+
+  @override
+  String get offLabel => 'Off';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get folderNotFound => 'The folder no longer exists.';
+
+  @override
+  String get emailSubject => 'Medical summary';
+
+  @override
+  String get emailBody =>
+      'Please find my medical summary attached, made with Heloderma!';
+
+  @override
+  String deleteDocumentConfirm(String name) {
+    return 'Delete $name? This cannot be undone.';
+  }
 }

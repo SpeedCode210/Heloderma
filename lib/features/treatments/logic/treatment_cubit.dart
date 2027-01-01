@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/return_result.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../conditions/data/conditions_db.dart';
 import '../data/models/treatment.dart';
 import '../data/treatment_db.dart';
@@ -42,20 +43,20 @@ class TreatmentCubit extends Cubit<Map<String, dynamic>> {
     }
   }
 
-  Future<ReturnResult> addTreatment(Treatment t) async {
+  Future<ReturnResult> addTreatment(Treatment t, {required AppLocalizations l10n}) async {
     try {
       t.sortTimes();
       t.conditionId = await _getConditionId(t.condition);
       t.id = await _treatmentDB.insertRecord(t.toMap());
       await _createDoses(t, _today());
       await _refresh();
-      return ReturnResult(state: true, message: 'Treatment added');
+      return ReturnResult(state: true, message: l10n.treatmentAdded);
     } catch (e) {
       return ReturnResult(state: false, message: e.toString());
     }
   }
 
-  Future<ReturnResult> updateTreatment(Treatment t) async {
+  Future<ReturnResult> updateTreatment(Treatment t, {required AppLocalizations l10n}) async {
     try {
       t.sortTimes();
       t.conditionId = await _getConditionId(t.condition);
@@ -64,17 +65,17 @@ class TreatmentCubit extends Cubit<Map<String, dynamic>> {
       await _doseDB.deletePendingFrom(t.id!, _today().toIso8601String());
       await _createDoses(t, _today());
       await _refresh();
-      return ReturnResult(state: true, message: 'Treatment updated');
+      return ReturnResult(state: true, message: l10n.treatmentUpdated);
     } catch (e) {
       return ReturnResult(state: false, message: e.toString());
     }
   }
 
-  Future<ReturnResult> deleteTreatment(int id) async {
+  Future<ReturnResult> deleteTreatment(int id, {required AppLocalizations l10n}) async {
     try {
       await _treatmentDB.deleteRecord(id);
       await _refresh();
-      return ReturnResult(state: true, message: 'Treatment deleted');
+      return ReturnResult(state: true, message: l10n.treatmentDeleted);
     } catch (e) {
       return ReturnResult(state: false, message: e.toString());
     }

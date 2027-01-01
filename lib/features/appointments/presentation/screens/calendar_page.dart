@@ -52,7 +52,7 @@ class CalendarPage extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'Delete',
+              l10n.delete,
               style: TextStyle(color: HelodermaColors.darkPink),
             ),
           ),
@@ -68,6 +68,7 @@ class CalendarPage extends StatelessWidget {
 
     final result = await context.read<AppointmentCubit>().deleteAppointment(
       appointment.id!,
+      l10n: l10n,
     );
     if (!result.state && context.mounted) {
       ScaffoldMessenger.of(context)
@@ -232,9 +233,9 @@ class CalendarPage extends StatelessWidget {
                   _deleteAppointment(context, appointment);
                 }
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                PopupMenuItem(value: 'delete', child: Text('Delete')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context)!.edit)),
+                PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context)!.delete)),
               ],
             ),
           ),

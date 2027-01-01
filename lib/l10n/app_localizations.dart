@@ -1214,6 +1214,186 @@ abstract class AppLocalizations {
     String start,
     String end,
   );
+
+  /// No description provided for @visitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit added'**
+  String get visitAdded;
+
+  /// No description provided for @treatmentAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment added'**
+  String get treatmentAdded;
+
+  /// No description provided for @treatmentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment updated'**
+  String get treatmentUpdated;
+
+  /// No description provided for @treatmentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment deleted'**
+  String get treatmentDeleted;
+
+  /// No description provided for @appointmentAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment added'**
+  String get appointmentAdded;
+
+  /// No description provided for @appointmentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment updated'**
+  String get appointmentUpdated;
+
+  /// No description provided for @appointmentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment deleted'**
+  String get appointmentDeleted;
+
+  /// No description provided for @plzEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title.'**
+  String get plzEnterTitle;
+
+  /// No description provided for @plzAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please attach a file.'**
+  String get plzAttachFile;
+
+  /// No description provided for @documentAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Document added'**
+  String get documentAdded;
+
+  /// No description provided for @documentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Document deleted'**
+  String get documentDeleted;
+
+  /// No description provided for @fileNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get fileNotFound;
+
+  /// No description provided for @couldNotOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open file'**
+  String get couldNotOpenFile;
+
+  /// No description provided for @noDocumentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get noDocumentsYet;
+
+  /// No description provided for @deleteDocumentQst.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete document?'**
+  String get deleteDocumentQst;
+
+  /// No description provided for @unableLoadTreatments.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load treatments'**
+  String get unableLoadTreatments;
+
+  /// No description provided for @unableLoadProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your profile'**
+  String get unableLoadProfile;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get tryAgain;
+
+  /// No description provided for @createYourProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your profile'**
+  String get createYourProfile;
+
+  /// No description provided for @personalizeProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your personal information to personalize Heloderma.'**
+  String get personalizeProfileSub;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInfo;
+
+  /// No description provided for @noVisitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits yet'**
+  String get noVisitsYet;
+
+  /// No description provided for @noTreatmentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No treatments yet'**
+  String get noTreatmentsYet;
+
+  /// No description provided for @onLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get onLabel;
+
+  /// No description provided for @offLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get offLabel;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @folderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder no longer exists.'**
+  String get folderNotFound;
+
+  /// No description provided for @emailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical summary'**
+  String get emailSubject;
+
+  /// No description provided for @emailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please find my medical summary attached, made with Heloderma!'**
+  String get emailBody;
+
+  /// No description provided for @deleteDocumentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This cannot be undone.'**
+  String deleteDocumentConfirm(String name);
 }
 
 class _AppLocalizationsDelegate

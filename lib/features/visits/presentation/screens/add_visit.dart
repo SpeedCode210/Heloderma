@@ -53,7 +53,7 @@ class _AddVisitView extends StatelessWidget {
   }
 
   Future<void> _save(BuildContext context) async {
-    final result = await context.read<VisitFormCubit>().submit();
+    final result = await context.read<VisitFormCubit>().submit(AppLocalizations.of(context)!);
     if (!context.mounted) return;
     if (result.state) {
       Navigator.pop(context);

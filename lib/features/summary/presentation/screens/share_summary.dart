@@ -130,7 +130,7 @@ class ShareSummaryScreen extends StatelessWidget {
                 _option(
                   icon: 'assets/sharing/mail.svg',
                   title: l10n.emailDoctor,
-                  onTap: context.read<SummaryCubit>().emailToDoctor,
+                  onTap: () => context.read<SummaryCubit>().emailToDoctor(AppLocalizations.of(context)!),
                 ),
                 _option(
                   icon: 'assets/sharing/whatsapp.svg',

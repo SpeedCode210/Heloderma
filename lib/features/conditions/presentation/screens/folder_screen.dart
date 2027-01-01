@@ -120,14 +120,14 @@ class FolderScreen extends StatelessWidget {
     return switch (state.tab) {
       FolderTab.visit => _list(
         state.visits,
-        'No visits yet',
+        AppLocalizations.of(context)!.noVisitsYet,
         (visit) => _visitTile(context, visit),
       ),
       FolderTab.document => DocumentsList(conditionId: conditionId),
       FolderTab.treatment =>
         _list(
           state.treatments,
-          'No treatments yet',
+          AppLocalizations.of(context)!.noTreatmentsYet,
           (treatment) => _treatmentTile(context, treatment),
         ),
     };

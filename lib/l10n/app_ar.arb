@@ -184,5 +184,42 @@
   "pdfNoDocuments": "لا توجد وثائق.",
   "pdfTakenFor": "يُؤخذ لعلاج {condition}",
   "pdfSchedule": "{frequency} عند {times} منذ {start}",
-  "pdfScheduleUntil": "{frequency} عند {times} منذ {start} حتى {end}"
+  "pdfScheduleUntil": "{frequency} عند {times} منذ {start} حتى {end}",
+  "visitAdded": "تمت إضافة الزيارة",
+  "treatmentAdded": "تمت إضافة العلاج",
+  "treatmentUpdated": "تم تعديل العلاج",
+  "treatmentDeleted": "تم حذف العلاج",
+  "appointmentAdded": "تمت إضافة الموعد",
+  "appointmentUpdated": "تم تعديل الموعد",
+  "appointmentDeleted": "تم حذف الموعد",
+  "plzEnterTitle": "يرجى إدخال عنوان.",
+  "plzAttachFile": "يرجى إرفاق ملف.",
+  "documentAdded": "تمت إضافة الوثيقة",
+  "documentDeleted": "تم حذف الوثيقة",
+  "fileNotFound": "الملف غير موجود",
+  "couldNotOpenFile": "تعذر فتح الملف",
+  "noDocumentsYet": "لا توجد وثائق بعد",
+  "deleteDocumentQst": "حذف الوثيقة؟",
+  "unableLoadTreatments": "تعذر تحميل العلاجات",
+  "unableLoadProfile": "تعذر تحميل ملفك الشخصي",
+  "tryAgain": "يرجى المحاولة مرة أخرى.",
+  "createYourProfile": "أنشئ ملفك الشخصي",
+  "personalizeProfileSub": "أضف معلوماتك الشخصية لتخصيص هيلوديرما.",
+  "personalInfo": "معلومات شخصية",
+  "noVisitsYet": "لا توجد زيارات بعد",
+  "noTreatmentsYet": "لا توجد علاجات بعد",
+  "onLabel": "مفعّل",
+  "offLabel": "غير مفعّل",
+  "edit": "تعديل",
+  "folderNotFound": "هذا الملف لم يعد موجودًا.",
+  "emailSubject": "الملخص الطبي",
+  "emailBody": "يرجى الاطلاع على ملخصي الطبي المرفق، تم إنشاؤه بتطبيق هيلوديرما!",
+  "deleteDocumentConfirm": "حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@deleteDocumentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

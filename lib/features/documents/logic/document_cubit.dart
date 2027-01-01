@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../../../core/models/return_result.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/services/file_storage_service.dart';
 import '../../conditions/data/conditions_db.dart';
 import '../data/document_db.dart';
@@ -36,6 +37,7 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
     int? conditionId,
     String? notes,
     int? visitId,
+    required AppLocalizations l10n,
   }) async {
     StoredFile? stored;
     try {
@@ -58,29 +60,29 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
       await _documentDB.insertRecord(doc.toMap());
 
       await _refresh();
-      return ReturnResult(state: true, message: 'Document added');
+      return ReturnResult(state: true, message: l10n.documentAdded);
     } catch (e) {
       if (stored != null) await _storage.delete(stored.relativePath);
       return ReturnResult(state: false, message: e.toString());
     }
   }
 
-  Future<ReturnResult> deleteDocument(Document doc) async {
+  Future<ReturnResult> deleteDocument(Document doc, {required AppLocalizations l10n}) async {
     try {
       await _documentDB.deleteRecord(doc.id!);
       await _storage.delete(doc.filePath);
       await _refresh();
-      return ReturnResult(state: true, message: 'Document deleted');
+      return ReturnResult(state: true, message: l10n.documentDeleted);
     } catch (e) {
       return ReturnResult(state: false, message: e.toString());
     }
   }
 
-  Future<ReturnResult> openDocument(Document doc) async {
+  Future<ReturnResult> openDocument(Document doc, {required AppLocalizations l10n}) async {
     try {
       final file = await _storage.resolve(doc.filePath);
       if (!await file.exists()) {
-        return ReturnResult(state: false, message: 'File not found');
+        return ReturnResult(state: false, message: l10n.fileNotFound);
       }
       if (Platform.isLinux) {
         final result = await Process.run('xdg-open', [file.path]);
@@ -88,7 +90,7 @@ class DocumentCubit extends Cubit<Map<String, dynamic>> {
           final message = result.stderr.toString().trim();
           return ReturnResult(
             state: false,
-            message: message.isEmpty ? 'Could not open file' : message,
+            message: message.isEmpty ? l10n.couldNotOpenFile : message,
           );
         }
         return ReturnResult(state: true, message: '');

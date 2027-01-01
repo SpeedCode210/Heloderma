@@ -623,4 +623,97 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return '$frequency عند $times منذ $start حتى $end';
   }
+
+  @override
+  String get visitAdded => 'تمت إضافة الزيارة';
+
+  @override
+  String get treatmentAdded => 'تمت إضافة العلاج';
+
+  @override
+  String get treatmentUpdated => 'تم تعديل العلاج';
+
+  @override
+  String get treatmentDeleted => 'تم حذف العلاج';
+
+  @override
+  String get appointmentAdded => 'تمت إضافة الموعد';
+
+  @override
+  String get appointmentUpdated => 'تم تعديل الموعد';
+
+  @override
+  String get appointmentDeleted => 'تم حذف الموعد';
+
+  @override
+  String get plzEnterTitle => 'يرجى إدخال عنوان.';
+
+  @override
+  String get plzAttachFile => 'يرجى إرفاق ملف.';
+
+  @override
+  String get documentAdded => 'تمت إضافة الوثيقة';
+
+  @override
+  String get documentDeleted => 'تم حذف الوثيقة';
+
+  @override
+  String get fileNotFound => 'الملف غير موجود';
+
+  @override
+  String get couldNotOpenFile => 'تعذر فتح الملف';
+
+  @override
+  String get noDocumentsYet => 'لا توجد وثائق بعد';
+
+  @override
+  String get deleteDocumentQst => 'حذف الوثيقة؟';
+
+  @override
+  String get unableLoadTreatments => 'تعذر تحميل العلاجات';
+
+  @override
+  String get unableLoadProfile => 'تعذر تحميل ملفك الشخصي';
+
+  @override
+  String get tryAgain => 'يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get createYourProfile => 'أنشئ ملفك الشخصي';
+
+  @override
+  String get personalizeProfileSub => 'أضف معلوماتك الشخصية لتخصيص هيلوديرما.';
+
+  @override
+  String get personalInfo => 'معلومات شخصية';
+
+  @override
+  String get noVisitsYet => 'لا توجد زيارات بعد';
+
+  @override
+  String get noTreatmentsYet => 'لا توجد علاجات بعد';
+
+  @override
+  String get onLabel => 'مفعّل';
+
+  @override
+  String get offLabel => 'غير مفعّل';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get folderNotFound => 'هذا الملف لم يعد موجودًا.';
+
+  @override
+  String get emailSubject => 'الملخص الطبي';
+
+  @override
+  String get emailBody =>
+      'يرجى الاطلاع على ملخصي الطبي المرفق، تم إنشاؤه بتطبيق هيلوديرما!';
+
+  @override
+  String deleteDocumentConfirm(String name) {
+    return 'حذف $name؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
 }

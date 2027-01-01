@@ -184,5 +184,42 @@
   "pdfNoDocuments": "Aucun document.",
   "pdfTakenFor": "Pris pour {condition}",
   "pdfSchedule": "{frequency} à {times} depuis le {start}",
-  "pdfScheduleUntil": "{frequency} à {times} depuis le {start} jusqu'au {end}"
+  "pdfScheduleUntil": "{frequency} à {times} depuis le {start} jusqu'au {end}",
+  "visitAdded": "Visite ajoutée",
+  "treatmentAdded": "Traitement ajouté",
+  "treatmentUpdated": "Traitement modifié",
+  "treatmentDeleted": "Traitement supprimé",
+  "appointmentAdded": "Rendez-vous ajouté",
+  "appointmentUpdated": "Rendez-vous modifié",
+  "appointmentDeleted": "Rendez-vous supprimé",
+  "plzEnterTitle": "Merci d'entrer un titre.",
+  "plzAttachFile": "Merci de joindre un fichier.",
+  "documentAdded": "Document ajouté",
+  "documentDeleted": "Document supprimé",
+  "fileNotFound": "Fichier introuvable",
+  "couldNotOpenFile": "Impossible d'ouvrir le fichier",
+  "noDocumentsYet": "Aucun document pour le moment",
+  "deleteDocumentQst": "Supprimer le document?",
+  "unableLoadTreatments": "Impossible de charger les traitements",
+  "unableLoadProfile": "Impossible de charger votre profil",
+  "tryAgain": "Veuillez réessayer.",
+  "createYourProfile": "Créez votre profil",
+  "personalizeProfileSub": "Ajoutez vos informations personnelles pour personnaliser Heloderma.",
+  "personalInfo": "Informations personnelles",
+  "noVisitsYet": "Aucune visite pour le moment",
+  "noTreatmentsYet": "Aucun traitement pour le moment",
+  "onLabel": "Activé",
+  "offLabel": "Désactivé",
+  "edit": "Modifier",
+  "folderNotFound": "Ce dossier n'existe plus.",
+  "emailSubject": "Résumé médical",
+  "emailBody": "Veuillez trouver ci-joint mon résumé médical, créé avec Heloderma !",
+  "deleteDocumentConfirm": "Supprimer {name}? Cette action ne peut être annulée.",
+  "@deleteDocumentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

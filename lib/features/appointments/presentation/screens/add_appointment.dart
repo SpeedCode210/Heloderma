@@ -72,8 +72,8 @@ class _AddAppointmentState extends State<AddAppointmentScreen> {
     );
     final cubit = context.read<AppointmentCubit>();
     final result = existing == null
-        ? await cubit.addAppointment(appointment)
-        : await cubit.updateAppointment(appointment);
+        ? await cubit.addAppointment(appointment, l10n: AppLocalizations.of(context)!)
+        : await cubit.updateAppointment(appointment, l10n: AppLocalizations.of(context)!);
 
     if (!mounted) return;
     if (result.state) {

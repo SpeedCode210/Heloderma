@@ -134,7 +134,7 @@ class TreatmentDetailScreen extends StatelessWidget {
                           ? l10n.noEndDate
                           : formatDate(treatment.endDate!, l10n.localeName),
                     ),
-                    _infoRow(context, l10n.reminders, treatment.remind ? 'On' : 'Off'),
+                    _infoRow(context, l10n.reminders, treatment.remind ? l10n.onLabel : l10n.offLabel),
                     const SizedBox(height: 24),
                     Text(
                       l10n.previousDays,

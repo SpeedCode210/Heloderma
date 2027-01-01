@@ -106,7 +106,7 @@ class ProfilePage extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                details.isEmpty ? 'Personal information' : details.join(' · '),
+                details.isEmpty ? AppLocalizations.of(context)!.personalInfo : details.join(' · '),
                 style: TextStyle(color: Colors.grey[600]),
               ),
             ],
@@ -261,13 +261,13 @@ class ProfilePage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Create your profile',
+              AppLocalizations.of(context)!.createYourProfile,
               textAlign: TextAlign.center,
               style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add your personal information to personalize Heloderma.',
+              AppLocalizations.of(context)!.personalizeProfileSub,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[600]),
             ),
@@ -275,8 +275,8 @@ class ProfilePage extends StatelessWidget {
             ElevatedButton(
               onPressed: () => _openProfileEditor(context),
               style: Styles.blueButtonStyle,
-              child: const Text(
-                'Create profile',
+              child: Text(
+                AppLocalizations.of(context)!.createProfile,
                 style: TextStyle(color: Colors.white),
               ),
             ),
@@ -295,13 +295,13 @@ class ProfilePage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Unable to load your profile',
+              AppLocalizations.of(context)!.unableLoadProfile,
               textAlign: TextAlign.center,
               style: Styles.H2.copyWith(color: HelodermaColors.darkBlue),
             ),
             const SizedBox(height: 8),
             Text(
-              'Please try again.',
+              AppLocalizations.of(context)!.tryAgain,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[600]),
             ),
@@ -309,7 +309,7 @@ class ProfilePage extends StatelessWidget {
             ElevatedButton(
               onPressed: () => context.read<ProfileCubit>().load(),
               style: Styles.blueButtonStyle,
-              child: const Text('Retry', style: TextStyle(color: Colors.white)),
+              child: Text(AppLocalizations.of(context)!.retry, style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),

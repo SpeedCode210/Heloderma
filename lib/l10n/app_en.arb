@@ -3,7 +3,11 @@
   "appTitle": "Heloderma",
   "hello": "Hello {name}",
   "@hello": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "navHome": "Home",
   "navFolders": "Folders",
@@ -16,8 +20,12 @@
   "todayProgress": "Today - {done} of {total}",
   "@todayProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "appointments": "Appointments",
@@ -26,7 +34,11 @@
   "noFoldersYet": "No folders yet",
   "followedSince": "Followed since {year}",
   "@followedSince": {
-    "placeholders": { "year": { "type": "String" } }
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
   },
   "unableToLoadFolders": "Unable to load folders: {error}",
   "visitsCount": "visits",
@@ -47,7 +59,7 @@
   "unavSugg": "Suggestions unavailable : {error}",
   "deleteFolderConfirm": "Delete {name} and all its visits, documents, treatments, and appointments? This cannot be undone.",
   "folderAndRecsDel": "Folder and associated records deleted.",
-  "folderDelBut": "Folder deleted, but a document file could not be removed: {failedFiles}", 
+  "folderDelBut": "Folder deleted, but a document file could not be removed: {failedFiles}",
   "unableDel": "Unable to delete folder: {error}",
   "documentsCount": "documents",
   "treatmentsCount": "treatments",
@@ -95,7 +107,11 @@
   "saveAppointment": "Save appointment",
   "yearsOld": "{age} years",
   "@yearsOld": {
-    "placeholders": { "age": { "type": "int" } }
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
   },
   "height": "Height",
   "weight": "Weight",
@@ -146,7 +162,11 @@
   "noDoseToday": "No dose today",
   "noDoseTodayNext": "No dose today · next: {date}",
   "@noDoseTodayNext": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "french": "Français",
   "arabic": "العربية",
@@ -162,7 +182,11 @@
   "deleteTreatmentQst": "Delete treatment?",
   "deleteTreatmentConfirm": "Delete {name}? This cannot be undone.",
   "@deleteTreatmentConfirm": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "egEveryDay": "e.g. Every day",
   "selectStartDate": "Select start date",
@@ -190,17 +214,35 @@
   "allergiesHint": "e.g. Penicillin, peanuts",
   "visitsDocsCount": "{visits} visits · {documents} documents",
   "@visitsDocsCount": {
-    "placeholders": { "visits": { "type": "int" }, "documents": { "type": "int" } }
+    "placeholders": {
+      "visits": {
+        "type": "int"
+      },
+      "documents": {
+        "type": "int"
+      }
+    }
   },
   "medicationsCount": "{count, plural, =1{1 medication} other{{count} medications}}",
   "@medicationsCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "genericError": "An error occurred",
   "errorLoadingConditions": "Error loading conditions: {error}",
   "pagesSize": "{pages} pages · {size}",
   "@pagesSize": {
-    "placeholders": { "pages": { "type": "int" }, "size": { "type": "String" } }
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
   },
   "somethingWentWrong": "Something went wrong.",
   "reportSaved": "Report saved successfully.",
@@ -214,23 +256,78 @@
   "pdfNoDocuments": "No documents.",
   "pdfTakenFor": "Taken for {condition}",
   "@pdfTakenFor": {
-    "placeholders": { "condition": { "type": "String" } }
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
   },
   "pdfSchedule": "{frequency} at {times} since {start}",
   "@pdfSchedule": {
     "placeholders": {
-      "frequency": { "type": "String" },
-      "times": { "type": "String" },
-      "start": { "type": "String" }
+      "frequency": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
     }
   },
   "pdfScheduleUntil": "{frequency} at {times} since {start} until {end}",
   "@pdfScheduleUntil": {
     "placeholders": {
-      "frequency": { "type": "String" },
-      "times": { "type": "String" },
-      "start": { "type": "String" },
-      "end": { "type": "String" }
+      "frequency": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAdded": "Visit added",
+  "treatmentAdded": "Treatment added",
+  "treatmentUpdated": "Treatment updated",
+  "treatmentDeleted": "Treatment deleted",
+  "appointmentAdded": "Appointment added",
+  "appointmentUpdated": "Appointment updated",
+  "appointmentDeleted": "Appointment deleted",
+  "plzEnterTitle": "Please enter a title.",
+  "plzAttachFile": "Please attach a file.",
+  "documentAdded": "Document added",
+  "documentDeleted": "Document deleted",
+  "fileNotFound": "File not found",
+  "couldNotOpenFile": "Could not open file",
+  "noDocumentsYet": "No documents yet",
+  "deleteDocumentQst": "Delete document?",
+  "unableLoadTreatments": "Unable to load treatments",
+  "unableLoadProfile": "Unable to load your profile",
+  "tryAgain": "Please try again.",
+  "createYourProfile": "Create your profile",
+  "personalizeProfileSub": "Add your personal information to personalize Heloderma.",
+  "personalInfo": "Personal information",
+  "noVisitsYet": "No visits yet",
+  "noTreatmentsYet": "No treatments yet",
+  "onLabel": "On",
+  "offLabel": "Off",
+  "edit": "Edit",
+  "folderNotFound": "The folder no longer exists.",
+  "emailSubject": "Medical summary",
+  "emailBody": "Please find my medical summary attached, made with Heloderma!",
+  "deleteDocumentConfirm": "Delete {name}? This cannot be undone.",
+  "@deleteDocumentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
     }
   }
 }

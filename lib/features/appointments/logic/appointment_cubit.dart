@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/return_result.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/appointment_db.dart';
 import '../data/models/appointment.dart';
 
@@ -36,31 +37,31 @@ class AppointmentCubit extends Cubit<Map<String, dynamic>> {
     }
   }
 
-  Future<ReturnResult> addAppointment(Appointment appointment) async {
+  Future<ReturnResult> addAppointment(Appointment appointment, {required AppLocalizations l10n}) async {
     try {
       appointment.id = await _appointmentDB.insertRecord(appointment.toMap());
       await load(showLoading: false);
-      return ReturnResult(state: true, message: 'Appointment added');
+      return ReturnResult(state: true, message: l10n.appointmentAdded);
     } catch (error) {
       return ReturnResult(state: false, message: error.toString());
     }
   }
 
-  Future<ReturnResult> updateAppointment(Appointment appointment) async {
+  Future<ReturnResult> updateAppointment(Appointment appointment, {required AppLocalizations l10n}) async {
     try {
       await _appointmentDB.updateRecord(appointment.id!, appointment.toMap());
       await load(showLoading: false);
-      return ReturnResult(state: true, message: 'Appointment updated');
+      return ReturnResult(state: true, message: l10n.appointmentUpdated);
     } catch (error) {
       return ReturnResult(state: false, message: error.toString());
     }
   }
 
-  Future<ReturnResult> deleteAppointment(int id) async {
+  Future<ReturnResult> deleteAppointment(int id, {required AppLocalizations l10n}) async {
     try {
       await _appointmentDB.deleteRecord(id);
       await load(showLoading: false);
-      return ReturnResult(state: true, message: 'Appointment deleted');
+      return ReturnResult(state: true, message: l10n.appointmentDeleted);
     } catch (error) {
       return ReturnResult(state: false, message: error.toString());
     }
